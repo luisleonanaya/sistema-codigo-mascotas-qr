@@ -17,6 +17,18 @@ from django.utils import timezone
 from .forms import EventoQRForm, GenerarPlacasQRForm, MascotaActualizarForm, MascotaForm, PropietarioForm, ReporteMascotaEncontradaForm, ActualizarReporteMascotaForm
 from .models import EventoQR, Mascota, PlacaQR, Propietario, ReporteMascotaEncontrada
 
+
+def url_publica(request, ruta):
+    """URL absoluta para un QR.
+
+    Si SITE_URL está definido, el QR apunta siempre al dominio público,
+    aunque la placa se genere desde una copia local del sistema.
+    """
+    if settings.SITE_URL:
+        return f"{settings.SITE_URL}{ruta}"
+    return request.build_absolute_uri(ruta)
+
+
 def inicio(request):
     return render(request, "empresa/inicio.html")
 
@@ -38,6 +50,7 @@ def admin_panel(request):
     return render(request, "empresa/admin_panel.html")
 
 
+@login_required
 def listar_propietarios(request):
     propietarios = Propietario.objects.all().order_by("nombre")
     return render(
@@ -47,6 +60,7 @@ def listar_propietarios(request):
     )
 
 
+@login_required
 @require_POST
 def eliminar_propietario(request, propietario_id):
     propietario = get_object_or_404(Propietario, id=propietario_id)
@@ -144,6 +158,7 @@ def registrar_mascota(request):
         },
     )
 
+@login_required
 def listar_mascotas(request):
     mascotas = Mascota.objects.select_related("propietario").all().order_by("nombre")
     return render(request, "empresa/listar_mascotas.html", {"mascotas": mascotas})
@@ -170,6 +185,7 @@ def borrar_mascota(request, mascota_id):
     return redirect("listar_mascotas")
 
 
+@login_required
 def registrar_evento(request):
     if request.method == "POST":
         form = EventoQRForm(request.POST)
@@ -274,9 +290,7 @@ def detalles_mascota(request, mascota_id):
 
 
 def generar_qr_mascota(request, mascota):
-    detalles_url = request.build_absolute_uri(
-        reverse("detalles_mascota", args=[mascota.id])
-    )
+    detalles_url = url_publica(request, reverse("detalles_mascota", args=[mascota.id]))
     url_con_parametros = f"{detalles_url}?lat={{lat}}&lon={{lon}}"
 
     qr = qrcode.QRCode(
@@ -385,9 +399,7 @@ def detalle_placa_qr(request, placa_id):
 def ver_qr_placa(request, placa_id):
     placa = get_object_or_404(PlacaQR, id=placa_id)
 
-    url_placa = request.build_absolute_uri(
-        reverse("detalle_placa_qr", args=[placa.id])
-    )
+    url_placa = url_publica(request, reverse("detalle_placa_qr", args=[placa.id]))
 
     qr = qrcode.QRCode(
         version=1,
@@ -409,9 +421,7 @@ def ver_qr_placa(request, placa_id):
 def descargar_qr_placa(request, placa_id):
     placa = get_object_or_404(PlacaQR, id=placa_id)
 
-    url_placa = request.build_absolute_uri(
-        reverse("detalle_placa_qr", args=[placa.id])
-    )
+    url_placa = url_publica(request, reverse("detalle_placa_qr", args=[placa.id]))
 
     qr = qrcode.QRCode(
         version=1,

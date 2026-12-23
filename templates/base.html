@@ -19,15 +19,19 @@
                     <li class="nav-item"><a class="nav-link" href="{% url 'inicio' %}">Inicio</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'servicios' %}">Servicios</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'contacto' %}">Contacto</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'listar_mascotas' %}">Mascotas</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'listar_propietarios' %}">Propietarios</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'listar_placas_qr' %}">Placas QR</a></li>
                     {% if user.is_authenticated %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'listar_mascotas' %}">Mascotas</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'listar_propietarios' %}">Propietarios</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'listar_placas_qr' %}">Placas QR</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'listar_reportes_mascota' %}">Reportes</a></li>
                         <li class="nav-item">
-                        <a class="nav-link" href="{% url 'listar_reportes_mascota' %}">
-                        Reportes
-                        </a>
+                            <form method="post" action="{% url 'logout' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="nav-link btn btn-link">Cerrar sesión</button>
+                            </form>
                         </li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Iniciar sesión</a></li>
                     {% endif %}
                 </ul>
             </div>

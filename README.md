@@ -68,17 +68,16 @@ La ubicación solo se solicita mediante permiso explícito del navegador. Si el 
 
 ## Estado del proyecto
 
-Este proyecto se encuentra en versión beta funcional.
+La versión beta funcional que se describe en el artículo está etiquetada como `v0.1-beta`.
 
-La versión actual permite probar el flujo principal de identificación y recuperación de mascotas, pero todavía no debe considerarse un sistema listo para producción sin ajustes adicionales de seguridad, despliegue y configuración.
+La rama principal se está preparando para producción: la configuración se lee de variables de entorno, las vistas de gestión piden inicio de sesión y el repositorio incluye lo necesario para desplegar en Heroku.
 
 ## Limitaciones actuales
 
 - La geolocalización es aproximada y depende del navegador, dispositivo, señal GPS, red WiFi o datos móviles.
 - Para pruebas remotas se recomienda utilizar un túnel HTTPS temporal como ngrok.
-- Para producción se requiere configurar un servidor público con HTTPS.
 - La autenticación está orientada al panel administrativo y gestión interna.
-- Los archivos multimedia se almacenan localmente.
+- Las fotos se guardan en el disco del servidor; en Heroku ese disco no es persistente, así que falta moverlas a almacenamiento de objetos.
 - No incluye notificaciones automáticas por correo, SMS o WhatsApp.
 - No incluye integración real con una asociación civil externa.
 - No incluye aplicación móvil nativa.
@@ -86,7 +85,7 @@ La versión actual permite probar el flujo principal de identificación y recupe
 
 ## Requisitos
 
-- Python 3.11 o superior
+- Python 3.12 (ver `.python-version`)
 - PostgreSQL
 - pip
 - virtualenv o entorno virtual equivalente
@@ -98,3 +97,63 @@ Clonar el repositorio:
 ```bash
 git clone https://github.com/luisleonanaya/sistema-codigo-mascotas-qr.git
 cd sistema-codigo-mascotas-qr
+```
+
+Crear el entorno e instalar dependencias:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements-dev.txt
+```
+
+Crear la base de datos y el archivo de configuración local:
+
+```bash
+createdb mascotas_db
+cp .env.example .env   # y edita los valores
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Para probar desde un teléfono con ngrok, pon la URL `https://` del túnel en `SITE_URL`, `DJANGO_ALLOWED_HOSTS` y `DJANGO_CSRF_TRUSTED_ORIGINS`.
+
+## Pruebas
+
+```bash
+coverage run -m pytest
+coverage report
+```
+
+GitHub Actions corre las mismas pruebas contra PostgreSQL 16 en cada *pull request*, junto con `manage.py check --deploy`.
+
+## Variables de entorno
+
+| Variable | Uso |
+| --- | --- |
+| `DJANGO_SECRET_KEY` | Clave secreta. Obligatoria cuando `DJANGO_DEBUG` es falso. |
+| `DJANGO_DEBUG` | `True` solo en desarrollo. Por omisión es falso. |
+| `DJANGO_ALLOWED_HOSTS` | Dominios permitidos, separados por comas. |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | Orígenes con `https://`, separados por comas. |
+| `DATABASE_URL` | Conexión a PostgreSQL (Heroku la define sola). |
+| `SITE_URL` | Dominio con el que se generan los QR, p. ej. `https://codigomascotasqr.me`. |
+| `DJANGO_SERVE_MEDIA` | Sirve `/media/` desde Django; útil mientras no haya almacenamiento externo. |
+| `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Correo SMTP opcional. Sin ellas, los correos salen por consola. |
+
+Las claves nunca se guardan en el repositorio.
+
+## Despliegue en Heroku
+
+```bash
+heroku create nombre-de-la-app
+heroku addons:create heroku-postgresql:essential-0
+heroku config:set DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+heroku config:set DJANGO_ALLOWED_HOSTS=nombre-de-la-app.herokuapp.com
+heroku config:set DJANGO_CSRF_TRUSTED_ORIGINS=https://nombre-de-la-app.herokuapp.com
+heroku config:set SITE_URL=https://nombre-de-la-app.herokuapp.com
+git push heroku master
+heroku run python manage.py createsuperuser
+```
+
+El `Procfile` aplica las migraciones en cada despliegue. Cuando el dominio propio esté listo, se agrega con `heroku domains:add`, se actualizan `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` y `SITE_URL`, y solo entonces se imprimen las placas definitivas.

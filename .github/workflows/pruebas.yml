@@ -1,0 +1,59 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mascotas_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DJANGO_DEBUG: "False"
+      DJANGO_SECRET_KEY: clave-solo-para-ci-${{ github.run_id }}-0123456789abcdefghijklmnopqrstuvwxyz
+      DJANGO_ALLOWED_HOSTS: localhost,testserver
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/mascotas_db
+      DATABASE_SSL_REQUIRE: "False"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+
+      - name: Revisar configuración de despliegue
+        run: python manage.py check --deploy --fail-level WARNING
+
+      - name: Verificar que no falten migraciones
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Recolectar archivos estáticos
+        run: python manage.py collectstatic --noinput
+
+      - name: Pruebas con cobertura
+        env:
+          DJANGO_SECURE_SSL_REDIRECT: "False"
+        run: |
+          coverage run -m pytest
+          coverage report

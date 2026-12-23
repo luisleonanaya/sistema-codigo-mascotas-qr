@@ -19,3 +19,9 @@ media/qr_codes/
 htmlcov/
 .coverage
 .pytest_cache/
+
+# Entorno local
+.idea/
+venv/
+.env.*
+!.env.example
