@@ -77,7 +77,6 @@ La rama principal se está preparando para producción: la configuración se lee
 - La geolocalización es aproximada y depende del navegador, dispositivo, señal GPS, red WiFi o datos móviles.
 - Para pruebas remotas se recomienda utilizar un túnel HTTPS temporal como ngrok.
 - La autenticación está orientada al panel administrativo y gestión interna.
-- Las fotos se guardan en el disco del servidor; en Heroku ese disco no es persistente, así que falta moverlas a almacenamiento de objetos.
 - No incluye notificaciones automáticas por correo, SMS o WhatsApp.
 - No incluye integración real con una asociación civil externa.
 - No incluye aplicación móvil nativa.
@@ -138,7 +137,10 @@ GitHub Actions corre las mismas pruebas contra PostgreSQL 16 en cada *pull reque
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | Orígenes con `https://`, separados por comas. |
 | `DATABASE_URL` | Conexión a PostgreSQL (Heroku la define sola). |
 | `SITE_URL` | Dominio con el que se generan los QR, p. ej. `https://codigomascotasqr.me`. |
-| `DJANGO_SERVE_MEDIA` | Sirve `/media/` desde Django; útil mientras no haya almacenamiento externo. |
+| `R2_BUCKET` | Nombre del bucket de Cloudflare R2 para las fotos. Si se define, las fotos van a R2. |
+| `R2_ACCOUNT_ID` | ID de la cuenta de Cloudflare (forma el endpoint de R2). |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Token de API de R2 con permiso de lectura y escritura sobre ese bucket. |
+| `DJANGO_SERVE_MEDIA` | Sirve `/media/` desde Django cuando las fotos están en disco local (desarrollo). |
 | `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Correo SMTP opcional. Sin ellas, los correos salen por consola. |
 
 Las claves nunca se guardan en el repositorio.
@@ -155,5 +157,13 @@ heroku config:set SITE_URL=https://nombre-de-la-app.herokuapp.com
 git push heroku master
 heroku run python manage.py createsuperuser
 ```
+
+Las fotos no pueden quedarse en el disco de Heroku, que se borra en cada reinicio. Se guardan en Cloudflare R2:
+
+1. En Cloudflare → R2, crear un bucket privado (por ejemplo `mascotacontigo-fotos`).
+2. En *Manage R2 API Tokens*, crear un token con permiso *Object Read & Write* limitado a ese bucket.
+3. Definir en Heroku `R2_BUCKET`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` y `R2_SECRET_ACCESS_KEY`.
+
+El bucket sigue privado: cada foto se muestra con un enlace firmado que caduca en una hora. Antes de guardarla, el sistema reorienta la foto, la reduce a 1600 px de lado, la convierte a JPEG, le quita los metadatos (incluida la ubicación GPS que guardan muchos celulares) y le asigna un nombre aleatorio.
 
 El `Procfile` aplica las migraciones en cada despliegue. Cuando el dominio propio esté listo, se agrega con `heroku domains:add`, se actualizan `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` y `SITE_URL`, y solo entonces se imprimen las placas definitivas.

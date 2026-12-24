@@ -1,5 +1,5 @@
+import base64
 import json
-import os
 
 import qrcode
 from django.conf import settings
@@ -302,16 +302,13 @@ def generar_qr_mascota(request, mascota):
     qr.add_data(url_con_parametros)
     qr.make(fit=True)
 
-    qr_dir = os.path.join(settings.MEDIA_ROOT, "qr_codes")
-    os.makedirs(qr_dir, exist_ok=True)
-
-    qr_filename = f"{mascota.id}.png"
-    qr_path = os.path.join(qr_dir, qr_filename)
-
+    # Se entrega como imagen incrustada (data URI): no depende de dónde se
+    # guarden los archivos ni deja copias en el disco del servidor.
     img = qr.make_image(fill_color="black", back_color="white")
-    img.save(qr_path)
-
-    return f"{settings.MEDIA_URL}qr_codes/{qr_filename}"
+    buffer = BytesIO()
+    img.save(buffer, format="PNG")
+    contenido = base64.b64encode(buffer.getvalue()).decode("ascii")
+    return f"data:image/png;base64,{contenido}"
 
 def placas_disponibles_por_tipo(request):
     tipo = request.GET.get("tipo")
