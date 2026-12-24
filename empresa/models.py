@@ -30,6 +30,11 @@ class Propietario(models.Model):
         verbose_name="Mostrar datos de contacto al público"
     )
 
+    recibir_avisos = models.BooleanField(
+        default=True,
+        verbose_name="Recibir un correo cuando alguien escanee la placa o reporte a la mascota"
+    )
+
     fecha_registro = models.DateTimeField(default=now)
 
     estado = models.CharField(

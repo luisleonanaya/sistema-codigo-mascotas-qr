@@ -5,7 +5,7 @@
 {% block extra_head %}
 <style>
     .card-header {
-        background: linear-gradient(90deg, rgba(33,150,243,1) 0%, rgba(30,130,230,1) 100%);
+        background: var(--pino);
     }
 
     .spinner {
@@ -78,6 +78,14 @@
                 </div>
             {% endif %}
 
+            
+
+            {% if mascota.foto %}
+                <div class="text-center mb-4">
+                    <img src="{{ mascota.foto.url }}" alt="Foto de {{ mascota.nombre }}" class="img-fluid rounded shadow" style="max-width: 300px;">
+                </div>
+            {% endif %}
+
             <h2 class="h5">Información de la mascota</h2>
 
             <ul class="list-group mb-4">
@@ -120,60 +128,50 @@
                 {% endif %}
             </ul>
 
-            <h2 class="h5">Información de contacto</h2>
+            <h2 class="h5">¿Encontraste a {{ mascota.nombre|default:"esta mascota" }}?</h2>
 
-            {% if mascota.propietario %}
-
-                {% if mascota.propietario.mostrar_contacto_publico %}
-                    <div class="list-group mb-4">
-                        <div class="list-group-item">
-                            <strong>Nombre:</strong> {{ mascota.propietario.nombre }}
-                        </div>
-
-                        <div class="list-group-item">
-                            <strong>Correo:</strong> {{ mascota.propietario.email }}
-                        </div>
-
-                        <div class="list-group-item">
-                            <strong>Teléfono:</strong> {{ mascota.propietario.telefono }}
-                        </div>
-                    </div>
-                {% else %}
-                    <div class="alert alert-info mb-4">
-                        <h5 class="mb-2">Datos protegidos por privacidad</h5>
-
-                        <p>
-                            El propietario decidió no mostrar públicamente sus datos personales.
-                            Para reportar esta mascota, comunícate con la asociación civil encargada.
-                        </p>
-
-                        <hr>
-
-                        <p class="mb-1">
-                            <strong>Asociación Civil:</strong> Protección y Rescate Animal
-                        </p>
-
-                        <p class="mb-1">
-                            <strong>Teléfono:</strong> 55 0000 0000
-                        </p>
-
-                        <p class="mb-1">
-                            <strong>Correo:</strong> contacto@rescateanimal.org
-                        </p>
-                    </div>
+            <div class="contacto-hallazgo mb-4">
+                {% if whatsapp.url %}
+                    <a href="{{ whatsapp.url }}" class="btn btn-whatsapp btn-lg w-100 mb-2" target="_blank" rel="noopener">
+                        {% if whatsapp.destino == "dueno" %}Escribir a su familia por WhatsApp{% else %}Escribir al equipo de Mascota Contigo por WhatsApp{% endif %}
+                    </a>
+                    <p class="small text-muted mb-3">
+                        {% if latitud and longitud %}
+                            El mensaje ya incluye tu ubicación.
+                        {% else %}
+                            Si compartes tu ubicación abajo, se agrega al mensaje.
+                        {% endif %}
+                    </p>
                 {% endif %}
 
+                <a href="{% url 'reportar_mascota_encontrada' mascota.id %}" class="btn btn-outline-success w-100">
+                    Enviar un reporte sin WhatsApp
+                </a>
+            </div>
+
+            {% if mascota.propietario and mascota.propietario.mostrar_contacto_publico %}
+                <h2 class="h5">Información de contacto</h2>
+                <div class="list-group mb-4">
+                    <div class="list-group-item">
+                        <strong>Nombre:</strong> {{ mascota.propietario.nombre }}
+                    </div>
+                    <div class="list-group-item">
+                        <strong>Correo:</strong> {{ mascota.propietario.email }}
+                    </div>
+                    <div class="list-group-item">
+                        <strong>Teléfono:</strong> {{ mascota.propietario.telefono }}
+                    </div>
+                </div>
+            {% elif mascota.propietario %}
+                <div class="alert alert-info mb-4">
+                    Su familia prefirió no mostrar sus datos. El equipo de Mascota Contigo
+                    recibe tu mensaje y les avisa de inmediato.
+                </div>
             {% else %}
                 <p class="text-danger">
                     No se ha registrado un propietario.
                 </p>
             {% endif %}
-
-            <div class="text-center mb-4">
-                <a href="{% url 'reportar_mascota_encontrada' mascota.id %}" class="btn btn-success">
-                Encontré esta mascota
-                </a>
-            </div>
 
             <h2 class="h5 mb-3">Código QR</h2>
 
@@ -187,19 +185,7 @@
                 {% endif %}
             </div>
 
-            <h2 class="h5 mb-3">Foto de la mascota</h2>
-
-            {% if mascota.foto %}
-                <div class="text-center mb-4">
-                    <img src="{{ mascota.foto.url }}" alt="Foto de {{ mascota.nombre }}" class="img-fluid rounded shadow" style="max-width: 300px;">
-                </div>
-            {% else %}
-                <p class="text-center text-muted">
-                    No hay foto disponible.
-                </p>
-            {% endif %}
-
-            <h2 class="h5 mb-3">Ubicación del usuario</h2>
+            <h2 class="h5 mb-3">Tu ubicación</h2>
 
             {% if latitud and longitud %}
                 <div class="alert alert-success">
@@ -221,11 +207,12 @@
                 </div>
             {% else %}
                 <p class="text-muted">
-                    No se proporcionó la ubicación del dispositivo.
+                    Compartir tu ubicación es opcional. Solo se usa para avisar a su familia
+                    dónde está {{ mascota.nombre|default:"la mascota" }}.
                 </p>
 
                 <button id="btn-actualizar" class="btn btn-primary" onclick="obtenerUbicacion()">
-                    Actualizar ubicación
+                    Compartir mi ubicación
                     <span id="loading-spinner" class="spinner-border spinner-border-sm" role="status"></span>
                 </button>
 

@@ -55,12 +55,22 @@
 
                 <div class="form-text">
                     Si desmarcas esta opción, tus datos personales no aparecerán públicamente.
-                    En su lugar se mostrarán los datos de una asociación civil.
+                    Quien encuentre a la mascota podrá escribir al equipo de Mascota Contigo.
                 </div>
 
                     {% for error in propietario_form.mostrar_contacto_publico.errors %}
                 <div class="text-danger small">{{ error }}</div>
                 {% endfor %}
+                </div>
+
+                <div class="mb-3 form-check">
+                    {{ propietario_form.recibir_avisos }}
+                    <label class="form-check-label" for="{{ propietario_form.recibir_avisos.id_for_label }}">
+                        {{ propietario_form.recibir_avisos.label }}
+                    </label>
+                    <div class="form-text">
+                        El correo incluye la ubicación solo si la persona que escaneó aceptó compartirla.
+                    </div>
                 </div>
 
                 <hr>

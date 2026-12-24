@@ -18,6 +18,16 @@
                 La información fue registrada para apoyar en la búsqueda y recuperación de la mascota.
             </p>
 
+            {% if whatsapp.url %}
+                <p>
+                    Para que te contacten más rápido, también puedes escribir por WhatsApp.
+                </p>
+                <a href="{{ whatsapp.url }}" class="btn btn-whatsapp mb-3" target="_blank" rel="noopener">
+                    {% if whatsapp.destino == "dueno" %}Escribir a su familia por WhatsApp{% else %}Escribir al equipo por WhatsApp{% endif %}
+                </a>
+                <br>
+            {% endif %}
+
             {% if reporte.latitud and reporte.longitud %}
                 <a
                     href="https://www.google.com/maps?q={{ reporte.latitud }},{{ reporte.longitud }}"
