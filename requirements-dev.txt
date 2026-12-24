@@ -1,4 +1,5 @@
 -r requirements.txt
 coverage==7.6.10
+moto[s3]==5.2.7
 pytest==8.3.4
 pytest-django==4.9.0

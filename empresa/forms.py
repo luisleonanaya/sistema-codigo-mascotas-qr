@@ -3,7 +3,16 @@ from django.forms.widgets import DateInput
 import re
 from django.utils import timezone
 
+from .imagenes import procesar_foto
 from .models import EventoQR, Mascota, PlacaQR, Propietario, ReporteMascotaEncontrada, TIPO_MASCOTA_CHOICES
+
+
+def limpiar_foto(formulario):
+    """Procesa solo fotos nuevas; una foto ya guardada se deja como está."""
+    foto = formulario.cleaned_data.get("foto")
+    if foto and hasattr(foto, "content_type"):
+        return procesar_foto(foto)
+    return foto
 
 
 class EventoQRForm(forms.ModelForm):
@@ -181,24 +190,7 @@ class MascotaForm(forms.ModelForm):
         return color
 
     def clean_foto(self):
-        foto = self.cleaned_data.get("foto")
-
-        if foto:
-            extensiones_permitidas = [".jpg", ".jpeg", ".png", ".webp"]
-            nombre_archivo = foto.name.lower()
-
-            if not any(nombre_archivo.endswith(ext) for ext in extensiones_permitidas):
-                raise forms.ValidationError(
-                    "La foto debe ser JPG, JPEG, PNG o WEBP."
-                )
-
-            limite_mb = 3
-            if foto.size > limite_mb * 1024 * 1024:
-                raise forms.ValidationError(
-                    f"La foto no debe pesar más de {limite_mb} MB."
-                )
-
-        return foto
+        return limpiar_foto(self)
 
     def clean(self):
         cleaned_data = super().clean()
@@ -284,6 +276,10 @@ class MascotaActualizarForm(forms.ModelForm):
 
         for field in self.fields.values():
             field.widget.attrs.update({"class": "form-control"})
+
+    def clean_foto(self):
+        return limpiar_foto(self)
+
 
 class ReporteMascotaEncontradaForm(forms.ModelForm):
     class Meta:

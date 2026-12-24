@@ -156,8 +156,35 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# Fotos en Cloudflare R2 (compatible con S3) cuando sus variables existen;
+# si no, en el disco local, como en desarrollo.
+R2_BUCKET = os.getenv("R2_BUCKET", "")
+if R2_BUCKET:
+    R2_ENDPOINT_URL = os.getenv("R2_ENDPOINT_URL") or (
+        f"https://{os.getenv('R2_ACCOUNT_ID', '')}.r2.cloudflarestorage.com"
+    )
+    ALMACEN_FOTOS = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": R2_BUCKET,
+            "endpoint_url": R2_ENDPOINT_URL,
+            "access_key": os.getenv("R2_ACCESS_KEY_ID"),
+            "secret_key": os.getenv("R2_SECRET_ACCESS_KEY"),
+            "region_name": "auto",
+            "signature_version": "s3v4",
+            "default_acl": None,
+            # El bucket es privado: cada foto se muestra con un enlace firmado
+            # que caduca en una hora.
+            "querystring_auth": True,
+            "querystring_expire": 3600,
+            "file_overwrite": False,
+        },
+    }
+else:
+    ALMACEN_FOTOS = {"BACKEND": "django.core.files.storage.FileSystemStorage"}
+
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "default": ALMACEN_FOTOS,
     "staticfiles": {
         "BACKEND": (
             "django.contrib.staticfiles.storage.StaticFilesStorage"
@@ -167,10 +194,9 @@ STORAGES = {
     },
 }
 
-# Servir /media/ desde Django. Útil en desarrollo y en una primera
-# instalación pequeña; en Heroku el disco no es persistente, así que las
-# fotos deben pasar a almacenamiento de objetos (p. ej. Cloudflare R2).
-SERVE_MEDIA = env_bool("DJANGO_SERVE_MEDIA", DEBUG)
+# Servir /media/ desde Django solo tiene sentido con fotos en disco local.
+# En Heroku el disco no es persistente: ahí las fotos van a R2.
+SERVE_MEDIA = env_bool("DJANGO_SERVE_MEDIA", DEBUG) and not R2_BUCKET
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
