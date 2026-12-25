@@ -261,6 +261,7 @@
                 <p class="text-muted">
                     Compartir tu ubicación es opcional. Solo se usa para avisar a su familia
                     dónde está {{ mascota.nombre|default:"la mascota" }}.
+                    <a href="{% url 'privacidad' %}">Aviso de privacidad</a>.
                 </p>
 
                 <button id="btn-actualizar" class="btn btn-primary" onclick="obtenerUbicacion()">
