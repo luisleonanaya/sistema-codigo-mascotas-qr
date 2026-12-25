@@ -810,3 +810,122 @@ body a {
     margin: .5rem 0 0;
     text-align: right;
 }
+
+/* Historia de Max (viñetas de la presentación del coloquio) */
+.vinetas {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    display: grid;
+    gap: 1.5rem 1.25rem;
+    grid-template-columns: repeat(2, 1fr);
+    align-items: start;
+}
+
+@media (min-width: 992px) {
+    .vinetas {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.vinetas img {
+    width: 100%;
+    height: auto;
+    border: 3px solid var(--tinta);
+    border-radius: .6rem;
+    background: #FFFFFF;
+}
+
+.vinetas p {
+    margin: .6rem 0 0;
+    font-size: 1rem;
+    line-height: 1.45;
+}
+
+@media (max-width: 575.98px) {
+    .vinetas {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Página del proyecto */
+.cifras {
+    display: grid;
+    gap: 1.5rem 2.5rem;
+    margin-top: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .cifras {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.cifras > div {
+    border-top: 2px solid var(--tinta);
+    padding-top: 1rem;
+}
+
+.cifra {
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    line-height: 1;
+    color: var(--pino);
+    margin-bottom: .5rem;
+}
+
+.cifras p {
+    margin-bottom: .35rem;
+}
+
+.fuente-cifra {
+    font-size: .85rem;
+    color: var(--gris);
+}
+
+.plan {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.5rem 2rem;
+    counter-reset: fase;
+}
+
+@media (min-width: 768px) {
+    .plan {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 1200px) {
+    .plan {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+.plan li {
+    counter-increment: fase;
+    border-top: 2px solid rgba(255, 255, 255, .5);
+    padding-top: 1rem;
+}
+
+.plan h3::before {
+    content: counter(fase) ". ";
+}
+
+.plan-estado {
+    display: inline-block;
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--tinta) !important;
+    background: var(--laton);
+    border-radius: 1rem;
+    padding: .1rem .7rem;
+    margin-bottom: .6rem;
+}
+
+.plan li:not(:first-child) .plan-estado {
+    background: rgba(255, 255, 255, .85);
+}

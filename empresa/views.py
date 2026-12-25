@@ -83,6 +83,10 @@ def manual(request):
     return render(request, "empresa/manual.html")
 
 
+def proyecto(request):
+    return render(request, "empresa/proyecto.html")
+
+
 def tienda(request):
     productos = Producto.objects.filter(activo=True)
     datos = [

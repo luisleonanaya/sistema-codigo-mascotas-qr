@@ -310,3 +310,20 @@ def test_formularios_llevan_reglas_para_el_navegador(client):
     assert 'minlength="10"' in html
     assert "data-patron-mensaje" in html
     assert "/static/empresa/js/validacion" in html
+
+
+@pytest.mark.django_db
+def test_pagina_del_proyecto_explica_que_es_sin_fines_de_lucro(client):
+    html = client.get(reverse("proyecto")).content.decode()
+    assert "sin fines de lucro" in html
+    assert "asociación de protección animal" in html
+    assert "doi.org/10.3390/ani2020301" in html
+
+
+@pytest.mark.django_db
+def test_inicio_tiene_la_historia_de_max_y_aclara_que_es_sin_fines_de_lucro(client):
+    html = client.get(reverse("inicio")).content.decode()
+    assert "la historia de Max" in html
+    assert html.count("empresa/img/max_") == 6
+    assert "sin fines de lucro" in html
+    assert reverse("proyecto") in html

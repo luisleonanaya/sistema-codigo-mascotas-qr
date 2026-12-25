@@ -21,7 +21,7 @@
                     {% endif %}
                     <a class="btn btn-outline-primary btn-lg" href="#perdi-encontre">Encontré una mascota</a>
                 </div>
-                <p class="nota mb-0">Placa con registro: {{ PRECIO_PLACA }}. No necesitas descargar ninguna app.</p>
+                <p class="nota mb-0">Proyecto sin fines de lucro. Cuota de recuperación por placa: {{ PRECIO_PLACA }}. No necesitas descargar ninguna app.</p>
             </div>
             <div class="col-lg-6">
                 <div class="escena">
@@ -30,6 +30,21 @@
                 </div>
             </div>
         </div>
+    </div>
+</section>
+
+<section class="seccion historia" aria-labelledby="historia-titulo">
+    <div class="container">
+        <h2 id="historia-titulo">Del extravío al reencuentro: la historia de Max</h2>
+        <p class="bajada">Así funciona en la vida diaria, sin instalar ninguna aplicación.</p>
+        <ol class="vinetas">
+            <li><img src="{% static 'empresa/img/max_1.jpg' %}" alt="Un niño busca a su gato Max en la calle: ¡Max, dónde estás?" width="426" height="424" loading="lazy"><p>Max, el gato, se sale de casa y se pierde.</p></li>
+            <li><img src="{% static 'empresa/img/max_2.jpg' %}" alt="Una vecina encuentra al gato y ve que lleva una placa con código QR" width="536" height="424" loading="lazy"><p>Una vecina lo encuentra y ve que trae una placa con código QR.</p></li>
+            <li><img src="{% static 'empresa/img/max_3.jpg' %}" alt="La vecina escanea la placa con la cámara de su celular" width="404" height="408" loading="lazy"><p>La escanea con la cámara de su celular.</p></li>
+            <li><img src="{% static 'empresa/img/max_4.jpg' %}" alt="En el celular aparece el perfil de Max con el contacto de su dueño" width="558" height="408" loading="lazy"><p>Se abre el perfil de Max con el contacto que su familia autorizó.</p></li>
+            <li><img src="{% static 'empresa/img/max_5.jpg' %}" alt="El dueño ve en un mapa la ubicación donde se escaneó la placa" width="432" height="568" loading="lazy"><p>Si ella da permiso, el aviso llega con la ubicación aproximada.</p></li>
+            <li><img src="{% static 'empresa/img/max_6.jpg' %}" alt="El niño abraza a Max: ¡Mascota recuperada!" width="530" height="568" loading="lazy"><p>La familia va por él. Max vuelve a casa.</p></li>
+        </ol>
     </div>
 </section>
 
@@ -210,7 +225,11 @@
             </details>
             <details>
                 <summary>¿Cuánto cuesta?</summary>
-                <p>La placa con su registro cuesta {{ PRECIO_PLACA }}. En la <a href="{% url 'tienda' %}">tienda</a> están todos los modelos, también collares y placas de repuesto.</p>
+                <p>Mascota Contigo es un proyecto sin fines de lucro. Pedimos una cuota de recuperación de {{ PRECIO_PLACA }} por placa, que cubre el material y el grabado. En la <a href="{% url 'tienda' %}">tienda</a> están todos los modelos, también collares y placas de repuesto.</p>
+            </details>
+            <details>
+                <summary>¿Quién está detrás de Mascota Contigo?</summary>
+                <p>Nació como un proyecto de la Maestría en Tecnologías de la Información del TESCI, sin fines de lucro. Estamos en pláticas con una asociación de protección animal local para operarlo juntos. <a href="{% url 'proyecto' %}">Conoce el proyecto</a>.</p>
             </details>
         </div>
     </div>
@@ -220,7 +239,7 @@
     <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
         <div>
             <h2 class="mb-1">Pide la placa de tu mascota</h2>
-            <p class="mb-0">{{ PRECIO_PLACA }}. Te respondemos por WhatsApp.</p>
+            <p class="mb-0">Cuota de recuperación: {{ PRECIO_PLACA }}, sin fines de lucro. Te respondemos por WhatsApp.</p>
         </div>
         {% if WHATSAPP_PEDIR_PLACA %}
             <div class="d-flex flex-wrap gap-2">

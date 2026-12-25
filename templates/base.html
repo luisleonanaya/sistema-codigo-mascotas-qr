@@ -42,6 +42,7 @@
                         <li class="nav-item"><a class="nav-link" href="{% url 'tienda' %}">Tienda</a></li>
                         <li class="nav-item"><a class="nav-link" href="{% url 'consejos' %}">Consejos</a></li>
                         <li class="nav-item"><a class="nav-link" href="{% url 'manual' %}">Ayuda</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'proyecto' %}">El proyecto</a></li>
                         <li class="nav-item"><a class="nav-link" href="{% url 'inicio' %}#perdi-encontre">Perdí o encontré una mascota</a></li>
                         <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Iniciar sesión</a></li>
                         {% if WHATSAPP_PEDIR_PLACA %}
@@ -72,10 +73,10 @@
         <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
             <div>
                 <p class="mb-1 fw-bold">Mascota Contigo</p>
-                <p class="mb-0 small">Sistema de identificación y recuperación de mascotas mediante códigos QR. Versión beta.</p>
+                <p class="mb-0 small">Sistema de identificación y recuperación de mascotas mediante códigos QR.<br>Proyecto sin fines de lucro. Versión beta.</p>
             </div>
             <div class="small text-md-end">
-                <p class="mb-1 d-flex flex-wrap gap-3 justify-content-md-end"><a href="{% url 'tienda' %}">Tienda</a><a href="{% url 'consejos' %}">Consejos</a><a href="{% url 'manual' %}">Ayuda</a><a href="{% url 'contacto' %}">Contacto</a></p>
+                <p class="mb-1 d-flex flex-wrap gap-3 justify-content-md-end"><a href="{% url 'tienda' %}">Tienda</a><a href="{% url 'consejos' %}">Consejos</a><a href="{% url 'manual' %}">Ayuda</a><a href="{% url 'proyecto' %}">El proyecto</a><a href="{% url 'contacto' %}">Contacto</a></p>
                 <p class="mb-0">Fotos de ejemplo: Unsplash.</p>
             </div>
         </div>
