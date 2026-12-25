@@ -129,13 +129,14 @@ def _enviar_correo(asunto, cuerpo, destinatarios):
         logger.exception("No se pudo enviar el correo de aviso.")
 
 
-def _enviar_telegram(texto):
-    if not (settings.TELEGRAM_BOT_TOKEN and settings.TELEGRAM_CHAT_ID):
+def _enviar_telegram(texto, chat_id=None):
+    chat_id = chat_id or settings.TELEGRAM_CHAT_ID
+    if not (settings.TELEGRAM_BOT_TOKEN and chat_id):
         return
     url = f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/sendMessage"
     datos = json.dumps(
         {
-            "chat_id": settings.TELEGRAM_CHAT_ID,
+            "chat_id": chat_id,
             "text": texto,
             "disable_web_page_preview": True,
         }
@@ -284,3 +285,43 @@ def avisar_contacto(mensaje):
         lineas.append(f"Teléfono: {mensaje.telefono}")
     lineas += ["", mensaje.mensaje]
     _despachar(asunto, "\n".join(lineas) + "\n", settings.ALERTAS_EMAIL)
+
+
+def difusion_disponible():
+    return bool(settings.TELEGRAM_BOT_TOKEN and settings.TELEGRAM_CHAT_DIFUSION)
+
+
+def avisar_extravio(request, mascota, perdida, difundir=False):
+    """Avisa que una mascota se perdió (perdida=True) o que ya apareció.
+
+    El equipo siempre recibe el aviso. El grupo de difusión solo si la
+    familia lo autorizó, y nunca con datos del dueño.
+    """
+    nombre = mascota.nombre or "una mascota"
+    perfil = _url_absoluta(request, reverse("detalles_mascota", args=[mascota.id]))
+    if perdida:
+        asunto = f"Se busca a {nombre}"
+        datos = [mascota.tipo, mascota.raza, mascota.color]
+        lineas = [", ".join(d for d in datos if d)]
+        if mascota.senas_particulares:
+            lineas.append(f"Señas: {mascota.senas_particulares}")
+        if mascota.mensaje_extravio:
+            lineas.append(mascota.mensaje_extravio)
+        lineas += ["", f"Si la ves, avisa desde su perfil: {perfil}"]
+    else:
+        asunto = f"{nombre} ya está con su familia"
+        lineas = ["Gracias a quienes ayudaron a buscar."]
+    cuerpo = "\n".join(lineas).strip() + "\n"
+    asunto = f"Mascota Contigo: {asunto}"
+    enviar_difusion = difundir and difusion_disponible()
+
+    def trabajo():
+        _enviar_correo(asunto, cuerpo, settings.ALERTAS_EMAIL)
+        _enviar_telegram(f"{asunto}\n\n{cuerpo}")
+        if enviar_difusion:
+            _enviar_telegram(f"{asunto}\n\n{cuerpo}", settings.TELEGRAM_CHAT_DIFUSION)
+
+    if settings.AVISOS_EN_SEGUNDO_PLANO:
+        threading.Thread(target=trabajo, daemon=True).start()
+    else:
+        trabajo()

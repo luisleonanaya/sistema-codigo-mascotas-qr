@@ -237,6 +237,8 @@ ALERTAS_EMAIL = env_list("ALERTAS_EMAIL")
 # Bot de Telegram para avisar al equipo (opcional).
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
+# Grupo o canal abierto a vecinos: solo recibe datos que ya son públicos.
+TELEGRAM_CHAT_DIFUSION = os.getenv("TELEGRAM_CHAT_DIFUSION", "")
 
 # Minutos mínimos entre dos avisos del mismo tipo para la misma mascota,
 # para no llenar el correo si alguien recarga la página.

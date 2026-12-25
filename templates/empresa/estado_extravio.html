@@ -19,6 +19,12 @@
             <form method="post" novalidate>
                 {% csrf_token %}
                 {% include "empresa/_campo.html" with campo=form.mensaje_extravio %}
+                {% if difusion %}
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="difundir" value="si" id="difundir-perdida">
+                        <label class="form-check-label" for="difundir-perdida">La familia autoriza difundirlo en el grupo de Telegram de la comunidad (sin sus datos de contacto)</label>
+                    </div>
+                {% endif %}
                 <button type="submit" name="accion" value="perdida" class="btn btn-danger">
                     {% if mascota.extraviada %}Actualizar mensaje{% else %}Marcar como extraviada{% endif %}
                 </button>
@@ -29,7 +35,13 @@
     {% if mascota.extraviada %}
         <form method="post" data-confirmar="¿{{ mascota.nombre }} ya está con su familia? Se quitará el aviso de su perfil.">
             {% csrf_token %}
-            <button type="submit" name="accion" value="encontrada" class="btn btn-success btn-lg">Ya apareció</button>
+            {% if difusion %}
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="difundir" value="si" id="difundir-hallada">
+                        <label class="form-check-label" for="difundir-hallada">Avisar también en el grupo de la comunidad que ya apareció</label>
+                    </div>
+                {% endif %}
+                <button type="submit" name="accion" value="encontrada" class="btn btn-success btn-lg">Ya apareció</button>
         </form>
     {% endif %}
 </main>

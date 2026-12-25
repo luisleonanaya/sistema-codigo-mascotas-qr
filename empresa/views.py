@@ -18,9 +18,11 @@ from datetime import timedelta
 from .avisos import (
     avisar_contacto,
     avisar_escaneo,
+    avisar_extravio,
     avisar_reporte,
     contacto_whatsapp,
     coordenadas,
+    difusion_disponible,
     es_visita_automatica,
 )
 from .forms import (
@@ -83,6 +85,10 @@ def manual(request):
     return render(request, "empresa/manual.html")
 
 
+def privacidad(request):
+    return render(request, "empresa/privacidad.html")
+
+
 def proyecto(request):
     return render(request, "empresa/proyecto.html")
 
@@ -139,21 +145,29 @@ def estado_extravio(request, mascota_id):
 
     if request.method == "POST":
         accion = request.POST.get("accion")
+        difundir = request.POST.get("difundir") == "si"
         if accion == "encontrada":
+            estaba_extraviada = mascota.extraviada
             mascota.extraviada = False
             mascota.extraviada_desde = None
             mascota.mensaje_extravio = ""
             mascota.save(update_fields=["extraviada", "extraviada_desde", "mensaje_extravio"])
+            if estaba_extraviada:
+                avisar_extravio(request, mascota, perdida=False, difundir=difundir)
             messages.success(request, f"¡Qué gusto! {mascota.nombre} ya no aparece como extraviada.")
             return redirect("estado_extravio", mascota_id=mascota.id)
 
         form = ExtravioForm(request.POST, instance=mascota)
         if accion == "perdida" and form.is_valid():
             mascota = form.save(commit=False)
-            if not mascota.extraviada:
+            es_nueva = not mascota.extraviada
+            if es_nueva:
                 mascota.extraviada_desde = timezone.now()
             mascota.extraviada = True
             mascota.save()
+            # Actualizar el mensaje no repite el aviso, salvo que se pida difundir.
+            if es_nueva or difundir:
+                avisar_extravio(request, mascota, perdida=True, difundir=difundir)
             messages.success(
                 request,
                 f"{mascota.nombre} aparece como extraviada. Su perfil público ya muestra el aviso.",
@@ -165,7 +179,7 @@ def estado_extravio(request, mascota_id):
     return render(
         request,
         "empresa/estado_extravio.html",
-        {"mascota": mascota, "form": form},
+        {"mascota": mascota, "form": form, "difusion": difusion_disponible()},
     )
 
 

@@ -153,6 +153,7 @@ GitHub Actions corre las mismas pruebas contra PostgreSQL 16 en cada *pull reque
 | `PRECIO_PLACA` | Precio que muestra la página de inicio (ej. `$150 MXN`). |
 | `ALERTAS_EMAIL` | Correos del equipo que reciben cada aviso, separados por comas. |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Bot de Telegram que avisa al grupo del equipo (opcional). |
+| `TELEGRAM_CHAT_DIFUSION` | Grupo o canal de la comunidad: recibe solo avisos de extraviadas y recuperadas, sin datos del dueño (opcional). |
 | `AVISOS_MINUTOS_ENTRE_ESCANEOS` | Minutos mínimos entre dos avisos iguales de la misma mascota (30 por defecto). |
 
 Las claves nunca se guardan en el repositorio.
@@ -187,6 +188,8 @@ Cuando alguien abre el perfil de una mascota desde su placa, comparte su ubicaci
 - si hay bot de Telegram configurado, el grupo del equipo recibe el aviso al momento.
 
 Los avisos no se mandan por visitas de administradores con sesión iniciada, ni por las vistas previas de enlaces (WhatsApp, Facebook, buscadores). Para no saturar el correo, se manda como máximo un aviso de cada tipo por mascota cada 30 minutos. Quien encuentra a la mascota también tiene un botón de WhatsApp con el mensaje ya escrito, dirigido al dueño o, si este ocultó su número, al equipo.
+
+Al marcar una mascota como extraviada, o cuando aparece, el equipo recibe un aviso. Si la familia lo autoriza, también se publica en el grupo de `TELEGRAM_CHAT_DIFUSION`.
 
 Para el bot de Telegram: crear un bot con @BotFather (da el token), agregarlo al grupo del equipo, mandar un mensaje en el grupo y abrir `https://api.telegram.org/bot<TOKEN>/getUpdates` para leer el `chat.id` del grupo.
 
