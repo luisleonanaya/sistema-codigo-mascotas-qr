@@ -1,6 +1,15 @@
 from django.contrib import admin
 
-from .models import EventoQR, Mascota, PlacaQR, Propietario, ReporteMascotaEncontrada
+from .models import (
+    EventoQR,
+    Mascota,
+    MensajeContacto,
+    PlacaQR,
+    Producto,
+    Propietario,
+    ReporteMascotaEncontrada,
+    Vacuna,
+)
 
 
 @admin.register(Propietario)
@@ -19,8 +28,14 @@ class PlacaQRAdmin(admin.ModelAdmin):
     search_fields = ("codigo",)
 
 
+class VacunaInline(admin.TabularInline):
+    model = Vacuna
+    extra = 0
+
+
 @admin.register(Mascota)
 class MascotaAdmin(admin.ModelAdmin):
+    inlines = [VacunaInline]
     list_display = (
         "id",
         "nombre",
@@ -29,8 +44,9 @@ class MascotaAdmin(admin.ModelAdmin):
         "propietario",
         "placa_qr",
         "estado",
+        "extraviada",
     )
-    list_filter = ("tipo", "genero", "estado")
+    list_filter = ("tipo", "genero", "estado", "extraviada")
     search_fields = (
         "nombre",
         "raza",
@@ -61,3 +77,18 @@ class ReporteMascotaEncontradaAdmin(admin.ModelAdmin):
 
      search_fields = ("mascota__nombre","nombre_reportante","telefono_reportante",
            "mensaje","referencia_ubicacion","observaciones_cierre",)
+
+
+@admin.register(Producto)
+class ProductoAdmin(admin.ModelAdmin):
+    list_display = ("nombre", "precio", "especie", "forma", "activo", "orden")
+    list_editable = ("precio", "activo", "orden")
+    list_filter = ("especie", "activo")
+
+
+@admin.register(MensajeContacto)
+class MensajeContactoAdmin(admin.ModelAdmin):
+    list_display = ("nombre", "correo", "telefono", "fecha", "atendido")
+    list_editable = ("atendido",)
+    list_filter = ("atendido",)
+    search_fields = ("nombre", "correo", "mensaje")

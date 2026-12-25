@@ -1,11 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}Detalles de {{ mascota.nombre }}{% endblock %}
+{% block title %}{% if mascota.extraviada %}Se busca a {{ mascota.nombre }}{% else %}{{ mascota.nombre|default:"Mascota" }}{% endif %} · Mascota Contigo{% endblock %}
 
 {% block extra_head %}
 <style>
     .card-header {
         background: var(--pino);
+    }
+
+    .card-header.perdida {
+        background: var(--alerta);
     }
 
     .spinner {
@@ -62,23 +66,39 @@
 {% block content %}
 <div class="container mt-4">
     <div class="card shadow">
-        <div class="card-header text-center text-white">
+        <div class="card-header text-center text-white{% if mascota.extraviada %} perdida{% endif %}">
             <h1 class="h3 mb-0">
-                Detalles de {{ mascota.nombre|default:"mascota" }}
+                {% if mascota.extraviada %}¡Se busca a {{ mascota.nombre|default:"esta mascota" }}!{% else %}{{ mascota.nombre|default:"Mascota" }}{% endif %}
             </h1>
         </div>
 
         <div class="card-body">
 
             {% if user.is_authenticated %}
-                <div class="text-end mb-3">
+                <div class="d-flex flex-wrap justify-content-end gap-2 mb-3">
                     <a href="{% url 'editar_mascota' mascota.id %}" class="btn btn-warning">
                         Modificar datos / subir foto
+                    </a>
+                    <a href="{% url 'ficha_medica' mascota.id %}" class="btn btn-outline-primary">Ficha médica</a>
+                    <a href="{% url 'estado_extravio' mascota.id %}" class="btn btn-outline-danger">
+                        {% if mascota.extraviada %}Quitar aviso de extraviada{% else %}Marcar como extraviada{% endif %}
                     </a>
                 </div>
             {% endif %}
 
-            
+            {% if mascota.extraviada %}
+                <div class="aviso-extraviada mb-4" role="alert">
+                    <p class="fw-bold fs-5 mb-1">Su familia la está buscando{% if mascota.extraviada_desde %} desde el {{ mascota.extraviada_desde|date:"j \d\e F"|lower }}{% endif %}.</p>
+                    {% if mascota.mensaje_extravio %}<p class="mb-3">{{ mascota.mensaje_extravio|linebreaksbr }}</p>{% endif %}
+                    <p class="mb-3">Si la ves, avisa por WhatsApp: con eso basta para ayudarla a volver.</p>
+                    {% if whatsapp.url %}
+                        <a href="{{ whatsapp.url }}" class="btn btn-whatsapp btn-lg w-100" target="_blank" rel="noopener">
+                            {% if whatsapp.destino == "dueno" %}Avisar a su familia por WhatsApp{% else %}Avisar al equipo por WhatsApp{% endif %}
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+
 
             {% if mascota.foto %}
                 <div class="text-center mb-4">
@@ -110,10 +130,6 @@
                 </li>
 
                 <li class="list-group-item">
-                    <strong>Estado de salud:</strong> {{ mascota.estado_salud|default:"-" }}
-                </li>
-
-                <li class="list-group-item">
                     <strong>Señas particulares:</strong> {{ mascota.senas_particulares|default:"-" }}
                 </li>
 
@@ -127,6 +143,42 @@
                     </li>
                 {% endif %}
             </ul>
+
+            {% if mascota.tiene_ficha_medica %}
+                <h2 class="h5">Ficha médica</h2>
+                <ul class="list-group mb-4 ficha-medica">
+                    {% if mascota.alergias %}
+                        <li class="list-group-item list-group-item-warning"><strong>Alergias:</strong> {{ mascota.alergias|linebreaksbr }}</li>
+                    {% endif %}
+                    {% if mascota.medicamentos %}
+                        <li class="list-group-item list-group-item-warning"><strong>Medicamentos:</strong> {{ mascota.medicamentos|linebreaksbr }}</li>
+                    {% endif %}
+                    {% if mascota.estado_salud %}
+                        <li class="list-group-item"><strong>Condiciones de salud:</strong> {{ mascota.estado_salud|linebreaksbr }}</li>
+                    {% endif %}
+                    {% if mascota.esterilizada %}
+                        <li class="list-group-item"><strong>Esterilizada:</strong> {{ mascota.esterilizada }}</li>
+                    {% endif %}
+                    {% with vacunas=mascota.vacunas.all %}
+                        {% if vacunas %}
+                            <li class="list-group-item">
+                                <strong>Vacunas:</strong>
+                                <ul class="mb-0 mt-1">
+                                    {% for vacuna in vacunas %}
+                                        <li>{{ vacuna.nombre }}, aplicada el {{ vacuna.fecha_aplicacion|date:"d/m/Y" }}{% if vacuna.proxima_dosis %}; próxima dosis: {{ vacuna.proxima_dosis|date:"d/m/Y" }}{% endif %}</li>
+                                    {% endfor %}
+                                </ul>
+                            </li>
+                        {% endif %}
+                    {% endwith %}
+                    {% if mascota.veterinario_nombre %}
+                        <li class="list-group-item">
+                            <strong>Veterinario:</strong> {{ mascota.veterinario_nombre }}
+                            {% if mascota.veterinario_telefono %}, <a href="tel:{{ mascota.veterinario_telefono }}">{{ mascota.veterinario_telefono }}</a>{% endif %}
+                        </li>
+                    {% endif %}
+                </ul>
+            {% endif %}
 
             <h2 class="h5">¿Encontraste a {{ mascota.nombre|default:"esta mascota" }}?</h2>
 

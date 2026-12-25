@@ -170,9 +170,10 @@ def _correos_para(mascota):
     return correos
 
 
-def _primera_vez(clave):
+def _primera_vez(clave, minutos=None):
     """True si no hubo un aviso con esta clave en el intervalo configurado."""
-    minutos = settings.AVISOS_MINUTOS_ENTRE_ESCANEOS
+    if minutos is None:
+        minutos = settings.AVISOS_MINUTOS_ENTRE_ESCANEOS
     if minutos <= 0:
         return True
     return cache.add(clave, True, timeout=minutos * 60)
@@ -198,7 +199,9 @@ def avisar_escaneo(request, mascota, latitud=None, longitud=None):
 
     con_ubicacion = latitud is not None and longitud is not None
     tipo = "ubicacion" if con_ubicacion else "visita"
-    if not _primera_vez(f"aviso:{tipo}:{mascota.id}"):
+    # Si está extraviada, cada escaneo importa: el intervalo baja a 5 minutos.
+    minutos = 5 if mascota.extraviada else None
+    if not _primera_vez(f"aviso:{tipo}:{mascota.id}", minutos):
         return False
 
     nombre = mascota.nombre or "tu mascota"
@@ -218,6 +221,8 @@ def avisar_escaneo(request, mascota, latitud=None, longitud=None):
             "puede escribirte desde el perfil.\n\n"
             f"Perfil: {perfil}\n"
         )
+    if mascota.extraviada:
+        asunto = f"URGENTE: {asunto} (reportada como extraviada)"
     _despachar(asunto, cuerpo, _correos_para(mascota))
     return True
 
@@ -246,6 +251,8 @@ def avisar_reporte(request, reporte):
     cuerpo_dueno = "\n".join(lineas) + "\n"
     cuerpo_equipo = cuerpo_dueno + f"\nReporte en el sistema: {detalle}\n"
     asunto = f"Mascota Contigo: reportaron a {nombre} como encontrada"
+    if mascota.extraviada:
+        asunto = f"URGENTE: {asunto}"
 
     propietario = mascota.propietario
     dueno = (
@@ -264,3 +271,16 @@ def avisar_reporte(request, reporte):
     else:
         trabajo()
     return True
+
+
+def avisar_contacto(mensaje):
+    """Avisa al equipo de un mensaje nuevo del formulario de contacto."""
+    asunto = f"Mascota Contigo: mensaje de contacto de {mensaje.nombre}"
+    lineas = [
+        f"Nombre: {mensaje.nombre}",
+        f"Correo: {mensaje.correo}",
+    ]
+    if mensaje.telefono:
+        lineas.append(f"Teléfono: {mensaje.telefono}")
+    lineas += ["", mensaje.mensaje]
+    _despachar(asunto, "\n".join(lineas) + "\n", settings.ALERTAS_EMAIL)

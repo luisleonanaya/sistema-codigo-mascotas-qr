@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Ficha médica de {{ mascota.nombre }} · Mascota Contigo{% endblock %}
+
+{% block content %}
+<main class="container py-5" style="max-width: 52rem;">
+    <p class="mb-1"><a href="{% url 'listar_mascotas' %}">Mascotas</a></p>
+    <h1 class="h2 fw-bold">Ficha médica de {{ mascota.nombre }}</h1>
+    <p class="text-muted">Lo que guardes aquí aparece en el <a href="{% url 'detalles_mascota' mascota.id %}">perfil público</a>, para que quien la encuentre sepa cómo cuidarla.</p>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Salud</h2>
+                {% include "empresa/_campo.html" with campo=form.esterilizada %}
+                {% include "empresa/_campo.html" with campo=form.alergias %}
+                {% include "empresa/_campo.html" with campo=form.medicamentos %}
+                {% include "empresa/_campo.html" with campo=form.estado_salud %}
+                <h2 class="h5 mb-3 mt-4">Veterinario</h2>
+                <div class="row g-3">
+                    <div class="col-md-7">{% include "empresa/_campo.html" with campo=form.veterinario_nombre %}</div>
+                    <div class="col-md-5">{% include "empresa/_campo.html" with campo=form.veterinario_telefono %}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5">Vacunas</h2>
+                <p class="small text-muted">Una fila por vacuna. Al guardar aparece otra fila vacía para la siguiente.</p>
+                {{ vacunas.management_form }}
+                {% for error in vacunas.non_form_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+                {% for fila in vacunas %}
+                    <div class="row g-2 align-items-start fila-vacuna">
+                        {% for oculto in fila.hidden_fields %}{{ oculto }}{% endfor %}
+                        <div class="col-md-4">{% include "empresa/_campo.html" with campo=fila.nombre %}</div>
+                        <div class="col-6 col-md-3">{% include "empresa/_campo.html" with campo=fila.fecha_aplicacion %}</div>
+                        <div class="col-6 col-md-3">{% include "empresa/_campo.html" with campo=fila.proxima_dosis %}</div>
+                        <div class="col-md-2 pt-md-4">
+                            {% if fila.instance.pk %}
+                                <div class="form-check mt-md-2">
+                                    {{ fila.DELETE }}
+                                    <label class="form-check-label" for="{{ fila.DELETE.id_for_label }}">Borrar</label>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-lg">Guardar ficha médica</button>
+            <a href="{% url 'listar_mascotas' %}" class="btn btn-outline-secondary btn-lg">Cancelar</a>
+        </div>
+    </form>
+</main>
+{% endblock %}

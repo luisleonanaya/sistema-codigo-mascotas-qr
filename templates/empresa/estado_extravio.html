@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}{% if mascota.extraviada %}{{ mascota.nombre }} está extraviada{% else %}Reportar a {{ mascota.nombre }} como extraviada{% endif %} · Mascota Contigo{% endblock %}
+
+{% block content %}
+<main class="container py-5" style="max-width: 44rem;">
+    <p class="mb-1"><a href="{% url 'listar_mascotas' %}">Mascotas</a></p>
+
+    {% if mascota.extraviada %}
+        <h1 class="h2 fw-bold text-danger">{{ mascota.nombre }} está extraviada</h1>
+        <p>Desde el {{ mascota.extraviada_desde|date:"j \d\e F \d\e Y, H:i"|lower }}. Su <a href="{% url 'detalles_mascota' mascota.id %}">perfil público</a> muestra el aviso en rojo y los avisos de escaneo llegan como urgentes.</p>
+    {% else %}
+        <h1 class="h2 fw-bold">¿Se perdió {{ mascota.nombre }}?</h1>
+        <p>Al marcarla como extraviada, su <a href="{% url 'detalles_mascota' mascota.id %}">perfil público</a> muestra un aviso en rojo con este mensaje, el botón de WhatsApp sube hasta arriba y los avisos de cada escaneo llegan como urgentes.</p>
+    {% endif %}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% include "empresa/_campo.html" with campo=form.mensaje_extravio %}
+                <button type="submit" name="accion" value="perdida" class="btn btn-danger">
+                    {% if mascota.extraviada %}Actualizar mensaje{% else %}Marcar como extraviada{% endif %}
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% if mascota.extraviada %}
+        <form method="post" data-confirmar="¿{{ mascota.nombre }} ya está con su familia? Se quitará el aviso de su perfil.">
+            {% csrf_token %}
+            <button type="submit" name="accion" value="encontrada" class="btn btn-success btn-lg">Ya apareció</button>
+        </form>
+    {% endif %}
+</main>
+{% endblock %}

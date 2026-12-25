@@ -1,0 +1,36 @@
+{% comment %}Dibujo del producto según su forma. Colores planos y sin ids,
+porque se repite varias veces en la página.{% endcomment %}
+<svg viewBox="0 0 200 150" class="producto-dibujo" aria-hidden="true" focusable="false">
+{% if forma == "hueso" %}
+    <circle cx="100" cy="22" r="13" fill="none" stroke="#8C949A" stroke-width="5"/>
+    <path d="M52 52a17 17 0 1 1 22-14h52a17 17 0 1 1 22 14 17 17 0 1 1-22 14v26a17 17 0 1 1-22 14H74a17 17 0 1 1-22-14 17 17 0 1 1 0-40z" transform="translate(0 6)" fill="#0E6B5C"/>
+    <circle cx="100" cy="40" r="5" fill="#E7F3EE"/>
+    <rect x="80" y="60" width="40" height="40" rx="4" fill="#FFFFFF"/>
+    <g fill="#17323A"><rect x="84" y="64" width="10" height="10"/><rect x="106" y="64" width="10" height="10"/><rect x="84" y="86" width="10" height="10"/><rect x="100" y="80" width="4" height="4"/><rect x="108" y="88" width="6" height="4"/><rect x="98" y="92" width="4" height="4"/></g>
+{% elif forma == "mini" %}
+    <circle cx="100" cy="34" r="12" fill="none" stroke="#8C949A" stroke-width="4"/>
+    <circle cx="100" cy="88" r="40" fill="#E9B530"/>
+    <circle cx="100" cy="88" r="35" fill="none" stroke="#9C7016" stroke-opacity=".4" stroke-width="2"/>
+    <circle cx="100" cy="54" r="4" fill="#FFFFFF"/>
+    <rect x="82" y="70" width="36" height="36" rx="4" fill="#FFFFFF"/>
+    <g fill="#17323A"><rect x="85" y="73" width="9" height="9"/><rect x="106" y="73" width="9" height="9"/><rect x="85" y="94" width="9" height="9"/><rect x="99" y="88" width="4" height="4"/><rect x="107" y="96" width="5" height="4"/></g>
+{% elif forma == "collar" %}
+    <path d="M12 46c40 22 136 22 176 0v18c-40 22-136 22-176 0z" fill="#0E6B5C"/>
+    <rect x="22" y="44" width="18" height="24" rx="3" fill="none" stroke="#E9B530" stroke-width="4"/>
+    <circle cx="100" cy="72" r="7" fill="none" stroke="#8C949A" stroke-width="4"/>
+    <circle cx="100" cy="112" r="32" fill="#E9B530"/>
+    <rect x="86" y="98" width="28" height="28" rx="3" fill="#FFFFFF"/>
+    <g fill="#17323A"><rect x="89" y="101" width="7" height="7"/><rect x="104" y="101" width="7" height="7"/><rect x="89" y="116" width="7" height="7"/><rect x="100" y="112" width="3" height="3"/></g>
+{% else %}
+    <circle cx="100" cy="22" r="14" fill="none" stroke="#8C949A" stroke-width="5"/>
+    <circle cx="100" cy="88" r="56" fill="#E9B530"/>
+    <circle cx="100" cy="88" r="50" fill="none" stroke="#9C7016" stroke-opacity=".4" stroke-width="2"/>
+    <circle cx="100" cy="40" r="5" fill="#FFFFFF"/>
+    <rect x="76" y="64" width="48" height="48" rx="5" fill="#FFFFFF"/>
+    <g fill="#17323A"><rect x="80" y="68" width="12" height="12"/><rect x="108" y="68" width="12" height="12"/><rect x="80" y="96" width="12" height="12"/><rect x="98" y="86" width="5" height="5"/><rect x="108" y="96" width="8" height="5"/><rect x="98" y="100" width="5" height="8"/></g>
+    {% if forma == "repuesto" %}
+    <circle cx="150" cy="128" r="18" fill="#0E6B5C"/>
+    <path d="M150 119v18M141 128h18" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    {% endif %}
+{% endif %}
+</svg>

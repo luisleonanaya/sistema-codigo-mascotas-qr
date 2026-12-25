@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Consejos para cuidar a tu mascota · Mascota Contigo{% endblock %}
+{% block description %}Vacunas, alimentos peligrosos, casa segura, calor y cohetes: consejos para cuidar a tu perro o gato y evitar que se pierda.{% endblock %}
+
+{% block content %}
+<header class="pagina-cabecera">
+    <div class="container">
+        <h1>Consejos para cuidar a tu mascota</h1>
+        <p class="bajada">Lo básico para que esté sana y no se pierda. Cada mascota es distinta: tu veterinario es quien define su calendario y su alimentación.</p>
+
+        <div class="filtro-especie" role="group" aria-label="Mostrar consejos para">
+            <button type="button" class="btn btn-sm btn-primary" data-filtro="todas" aria-pressed="true">Todas</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-filtro="perro" aria-pressed="false">Perros</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-filtro="gato" aria-pressed="false">Gatos</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-filtro="otra" aria-pressed="false">Otras especies</button>
+        </div>
+    </div>
+</header>
+
+<div class="container pb-5">
+    <div class="row g-4 g-lg-5">
+        <nav class="col-lg-3 d-none d-lg-block" aria-label="Temas">
+            <ul class="indice">
+                <li><a href="#identificacion">Identificación</a></li>
+                <li><a href="#salud">Vacunas y salud</a></li>
+                <li><a href="#alimentacion">Alimentación</a></li>
+                <li><a href="#casa">Casa y paseos</a></li>
+                <li><a href="#clima">Calor, frío y cohetes</a></li>
+                <li><a href="#especie">Según la especie</a></li>
+                <li><a href="#fuentes">Fuentes</a></li>
+            </ul>
+        </nav>
+
+        <div class="col-lg-9 consejos-lista">
+            <section id="identificacion" class="tema">
+                <h2>Identificación</h2>
+                <div class="consejo-item" data-para="perro gato otra">
+                    <h3>La placa siempre puesta</h3>
+                    <p>También dentro de casa. Muchas mascotas se pierden por una puerta que alguien dejó abierta, y en ese momento ya no hay tiempo de ponerle el collar.</p>
+                </div>
+                <div class="consejo-item" data-para="perro gato">
+                    <h3>Pregunta por el microchip</h3>
+                    <p>Es un respaldo de la placa: si el collar se cae, una veterinaria o un refugio puede leer el chip. La placa, en cambio, la puede leer cualquier persona con un celular.</p>
+                </div>
+                <div class="consejo-item" data-para="perro gato otra">
+                    <h3>Ten fotos recientes</h3>
+                    <p>De cuerpo completo, de frente y de lado, y de cualquier mancha o cicatriz que la distinga. Si se pierde, es lo primero que vas a necesitar.</p>
+                </div>
+            </section>
+
+            <section id="salud" class="tema">
+                <h2>Vacunas y salud</h2>
+                <div class="consejo-item" data-para="perro">
+                    <h3>Vacunas de cachorro</h3>
+                    <p>El esquema suele empezar entre las 6 y 8 semanas con la vacuna múltiple (moquillo, parvovirus y hepatitis), con refuerzos cada 3 o 4 semanas hasta los 4 meses. Hasta completarlo, evita parques y perros que no conoces.</p>
+                </div>
+                <div class="consejo-item" data-para="gato">
+                    <h3>Vacunas de gatito</h3>
+                    <p>La vacuna triple felina protege contra panleucopenia, calicivirus y rinotraqueitis. Tu veterinario te dirá cuándo empezar y cuántos refuerzos necesita.</p>
+                </div>
+                <div class="consejo-item" data-para="perro gato">
+                    <h3>Antirrábica cada año</h3>
+                    <p>En perros y gatos se aplica desde el primer mes de edad, con refuerzos a los 3 y 6 meses, y después una vez al año toda su vida. En las campañas de salud es gratuita; suelen hacerse en marzo y a finales de septiembre.</p>
+                </div>
+                <div class="consejo-item" data-para="perro gato otra">
+                    <h3>Desparasitación</h3>
+                    <p>Por dentro y por fuera (pulgas y garrapatas), con la frecuencia que indique tu veterinario. En cachorros y gatitos se hace antes de la primera vacuna.</p>
+                </div>
+                <div class="consejo-item" data-para="perro gato">
+                    <h3>Esterilización</h3>
+                    <p>Reduce las escapadas en época de celo y evita camadas que muchas veces terminan en la calle. Pregunta a tu veterinario la edad adecuada.</p>
+                </div>
+                <div class="consejo-item" data-para="perro gato otra">
+                    <h3>Revisión aunque se vea sana</h3>
+                    <p>Una consulta al año ayuda a detectar a tiempo problemas de dientes, peso o piel. Guarda su cartilla: registra ahí cada vacuna y desparasitación.</p>
+                </div>
+            </section>
+
+            <section id="alimentacion" class="tema">
+                <h2>Alimentación</h2>
+                <div class="consejo-item" data-para="perro gato otra">
+                    <h3>Agua fresca todo el día</h3>
+                    <p>Cambia el agua a diario y lava el plato. Dale alimento hecho para su especie y su edad; los cambios de alimento, poco a poco.</p>
+                </div>
+                <div class="consejo-item alerta" data-para="perro gato">
+                    <h3>Lo que nunca debe comer</h3>
+                    <ul>
+                        <li><strong>Chocolate y café.</strong> Entre más oscuro el chocolate, más peligroso; el cacao para hornear es el peor.</li>
+                        <li><strong>Uvas y pasas.</strong> Pueden dañar sus riñones.</li>
+                        <li><strong>Cebolla, ajo y cebollín,</strong> en cualquier forma.</li>
+                        <li><strong>Xilitol,</strong> el endulzante de muchos chicles y dulces sin azúcar.</li>
+                        <li><strong>Alcohol y masa cruda con levadura.</strong></li>
+                        <li><strong>Huesos cocidos,</strong> que pueden astillarse y lastimar su estómago o atorarse.</li>
+                        <li><strong>Nueces de macadamia.</strong></li>
+                    </ul>
+                    <p class="mb-0">Si crees que comió algo de esto, anota qué y cuánto, y llama a tu veterinario de inmediato.</p>
+                </div>
+            </section>
+
+            <section id="casa" class="tema">
+                <h2>Casa y paseos</h2>
+                <div class="consejo-item" data-para="perro gato otra">
+                    <h3>Revisa por dónde se puede salir</h3>
+                    <p>Huecos en la barda, puertas que no cierran solas, la cochera al sacar el auto. Avisa a las visitas y a quien llegue a casa que hay una mascota.</p>
+                </div>
+                <div class="consejo-item" data-para="gato">
+                    <h3>Malla en ventanas y azoteas</h3>
+                    <p>Los gatos se asoman, se resbalan o persiguen algo y caen. Una malla resistente evita caídas y escapadas.</p>
+                </div>
+                <div class="consejo-item" data-para="perro">
+                    <h3>Siempre con correa en la calle</h3>
+                    <p>Aunque sea obediente: un ruido fuerte o un perro desconocido basta para que salga corriendo. El collar bien ajustado: que quepan dos dedos entre el collar y el cuello.</p>
+                </div>
+                <div class="consejo-item" data-para="perro gato otra">
+                    <h3>Viajes en transportadora</h3>
+                    <p>En el auto, dentro de una transportadora o con arnés de seguridad. Al abrir la puerta en una gasolinera o en un lugar nuevo es cuando más se escapan.</p>
+                </div>
+            </section>
+
+            <section id="clima" class="tema">
+                <h2>Calor, frío y cohetes</h2>
+                <div class="consejo-item alerta" data-para="perro gato otra">
+                    <h3>Nunca en un auto cerrado</h3>
+                    <p>Ni unos minutos, ni con la ventana abierta un poco. Dentro de un auto al sol la temperatura sube muy rápido.</p>
+                </div>
+                <div class="consejo-item" data-para="perro">
+                    <h3>Cuida sus patas del pavimento</h3>
+                    <p>Pon el dorso de tu mano en el piso cinco segundos: si no aguantas, le quema. En temporada de calor, pasea temprano o al atardecer.</p>
+                </div>
+                <div class="consejo-item" data-para="perro gato otra">
+                    <h3>Techo en época de lluvias y frío</h3>
+                    <p>Un lugar seco, sin corrientes de aire y separado del piso. Los cachorros y las mascotas mayores sienten más el frío.</p>
+                </div>
+                <div class="consejo-item" data-para="perro gato otra">
+                    <h3>Cohetes y pirotecnia</h3>
+                    <p>En fiestas patrias, posadas y Año Nuevo, déjala dentro, en un cuarto tranquilo, con la placa puesta. Cierra cortinas y pon música o la tele para tapar el ruido.</p>
+                </div>
+            </section>
+
+            <section id="especie" class="tema">
+                <h2>Según la especie</h2>
+                <div class="consejo-item" data-para="perro">
+                    <h3>Perros: ejercicio y compañía</h3>
+                    <p>Paseos diarios según su tamaño y edad. Un perro aburrido o solo muchas horas busca cómo salir.</p>
+                </div>
+                <div class="consejo-item" data-para="gato">
+                    <h3>Gatos: arenero, rascador y vida en interior</h3>
+                    <p>Arenero limpio en un lugar tranquilo y algo para rascar. Los gatos que viven en casa están más a salvo de autos, peleas y enfermedades.</p>
+                </div>
+                <div class="consejo-item" data-para="otra">
+                    <h3>Conejos, cerdos mini, aves y otras</h3>
+                    <p>Cada especie tiene necesidades muy distintas de comida, espacio y temperatura. Busca un veterinario de especies no convencionales y usa un collar o arnés hecho para su cuerpo.</p>
+                </div>
+            </section>
+
+            <div class="aviso-final">
+                <p class="mb-2"><strong>¿Se perdió tu mascota o encontraste una?</strong> Sigue los pasos de la página de inicio.</p>
+                <a class="btn btn-outline-primary btn-sm" href="{% url 'inicio' %}#perdi-encontre">Ver qué hacer</a>
+                <a class="btn btn-laton btn-sm" href="{% url 'tienda' %}">Ver placas QR</a>
+            </div>
+
+            <section id="fuentes" class="tema fuentes">
+                <h2>Fuentes</h2>
+                <ul>
+                    <li><a href="https://www.aspca.org/pet-care/aspca-poison-control/people-foods-avoid-feeding-your-pets" target="_blank" rel="noopener">ASPCA: alimentos que no debes dar a tu mascota</a> (en inglés)</li>
+                    <li><a href="https://cevece.edomex.gob.mx/sites/cevece.edomex.gob.mx/files/files/docs/tripticos/2018/Semana11.pdf" target="_blank" rel="noopener">Gobierno del Estado de México (CEVECE): vacunación antirrábica canina y felina</a></li>
+                    <li><a href="https://www.excelsior.com.mx/estilo-de-vida/cada-cuando-tengo-que-vacunar-perro-contra-rabia" target="_blank" rel="noopener">Excélsior: cada cuándo vacunar contra la rabia</a></li>
+                    <li><a href="https://www.ocu.org/alimentacion/mascotas/informe/vacunas-mascotas" target="_blank" rel="noopener">OCU: vacunas de perros y gatos, con base en las pautas de WSAVA</a></li>
+                    <li><a href="https://vcahospitals.com/know-your-pet/vacunas-para-perros" target="_blank" rel="noopener">VCA Animal Hospitals: vacunas para perros</a></li>
+                </ul>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var botones = document.querySelectorAll("[data-filtro]");
+    var items = document.querySelectorAll(".consejo-item");
+    var temas = document.querySelectorAll(".tema:not(.fuentes)");
+
+    function filtrar(especie) {
+        items.forEach(function (item) {
+            var para = item.dataset.para.split(" ");
+            item.hidden = especie !== "todas" && para.indexOf(especie) === -1;
+        });
+        temas.forEach(function (tema) {
+            tema.hidden = !tema.querySelector(".consejo-item:not([hidden])");
+        });
+        botones.forEach(function (boton) {
+            var activo = boton.dataset.filtro === especie;
+            boton.setAttribute("aria-pressed", activo ? "true" : "false");
+            boton.classList.toggle("btn-primary", activo);
+            boton.classList.toggle("btn-outline-primary", !activo);
+        });
+    }
+
+    botones.forEach(function (boton) {
+        boton.addEventListener("click", function () { filtrar(boton.dataset.filtro); });
+    });
+})();
+</script>
+{% endblock %}

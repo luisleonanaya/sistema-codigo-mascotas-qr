@@ -15,9 +15,28 @@ from io import BytesIO
 from django.utils import timezone
 from datetime import timedelta
 
-from .avisos import avisar_escaneo, avisar_reporte, contacto_whatsapp, coordenadas, es_visita_automatica
-from .forms import EventoQRForm, GenerarPlacasQRForm, MascotaActualizarForm, MascotaForm, PropietarioForm, ReporteMascotaEncontradaForm, ActualizarReporteMascotaForm
-from .models import EventoQR, Mascota, PlacaQR, Propietario, ReporteMascotaEncontrada
+from .avisos import (
+    avisar_contacto,
+    avisar_escaneo,
+    avisar_reporte,
+    contacto_whatsapp,
+    coordenadas,
+    es_visita_automatica,
+)
+from .forms import (
+    ActualizarReporteMascotaForm,
+    ContactoForm,
+    EventoQRForm,
+    ExtravioForm,
+    FichaMedicaForm,
+    GenerarPlacasQRForm,
+    MascotaActualizarForm,
+    MascotaForm,
+    PropietarioForm,
+    ReporteMascotaEncontradaForm,
+    VacunaFormSet,
+)
+from .models import EventoQR, Mascota, PlacaQR, Producto, Propietario, ReporteMascotaEncontrada
 
 
 def url_publica(request, ruta):
@@ -41,10 +60,109 @@ def servicios(request):
 
 def contacto(request):
     if request.method == "POST":
-        messages.success(request, "Mensaje recibido correctamente.")
-        return redirect("contacto")
+        form = ContactoForm(request.POST)
+        if form.is_valid():
+            mensaje = form.save()
+            avisar_contacto(mensaje)
+            messages.success(
+                request,
+                "Recibimos tu mensaje. Te respondemos al correo que escribiste.",
+            )
+            return redirect("contacto")
+    else:
+        form = ContactoForm()
 
-    return render(request, "empresa/contacto.html")
+    return render(request, "empresa/contacto.html", {"form": form})
+
+
+def consejos(request):
+    return render(request, "empresa/consejos.html")
+
+
+def manual(request):
+    return render(request, "empresa/manual.html")
+
+
+def tienda(request):
+    productos = Producto.objects.filter(activo=True)
+    datos = [
+        {
+            "id": producto.id,
+            "nombre": producto.nombre,
+            "precio": str(producto.precio),
+        }
+        for producto in productos
+    ]
+    return render(
+        request,
+        "empresa/tienda.html",
+        {
+            "productos": productos,
+            "productos_json": datos,
+            "whatsapp_equipo": settings.WHATSAPP_EQUIPO,
+        },
+    )
+
+
+@login_required
+def ficha_medica(request, mascota_id):
+    mascota = get_object_or_404(Mascota, id=mascota_id)
+
+    if request.method == "POST":
+        form = FichaMedicaForm(request.POST, instance=mascota)
+        vacunas = VacunaFormSet(request.POST, instance=mascota, prefix="vacunas")
+        if form.is_valid() and vacunas.is_valid():
+            form.save()
+            vacunas.save()
+            messages.success(request, f"Se guardó la ficha médica de {mascota.nombre}.")
+            return redirect("ficha_medica", mascota_id=mascota.id)
+        messages.error(request, "Revisa los campos marcados en rojo.")
+    else:
+        form = FichaMedicaForm(instance=mascota)
+        vacunas = VacunaFormSet(instance=mascota, prefix="vacunas")
+
+    return render(
+        request,
+        "empresa/ficha_medica.html",
+        {"mascota": mascota, "form": form, "vacunas": vacunas},
+    )
+
+
+@login_required
+def estado_extravio(request, mascota_id):
+    """Activa o desactiva el modo extraviada de una mascota."""
+    mascota = get_object_or_404(Mascota, id=mascota_id)
+
+    if request.method == "POST":
+        accion = request.POST.get("accion")
+        if accion == "encontrada":
+            mascota.extraviada = False
+            mascota.extraviada_desde = None
+            mascota.mensaje_extravio = ""
+            mascota.save(update_fields=["extraviada", "extraviada_desde", "mensaje_extravio"])
+            messages.success(request, f"¡Qué gusto! {mascota.nombre} ya no aparece como extraviada.")
+            return redirect("estado_extravio", mascota_id=mascota.id)
+
+        form = ExtravioForm(request.POST, instance=mascota)
+        if accion == "perdida" and form.is_valid():
+            mascota = form.save(commit=False)
+            if not mascota.extraviada:
+                mascota.extraviada_desde = timezone.now()
+            mascota.extraviada = True
+            mascota.save()
+            messages.success(
+                request,
+                f"{mascota.nombre} aparece como extraviada. Su perfil público ya muestra el aviso.",
+            )
+            return redirect("estado_extravio", mascota_id=mascota.id)
+    else:
+        form = ExtravioForm(instance=mascota)
+
+    return render(
+        request,
+        "empresa/estado_extravio.html",
+        {"mascota": mascota, "form": form},
+    )
 
 
 @login_required

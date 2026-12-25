@@ -40,7 +40,7 @@
         <ol class="pasos">
             <li>
                 <h3>Pide tu placa</h3>
-                <p>Escríbenos por WhatsApp. Registramos a tu mascota con su foto, sus señas y cómo contactarte.</p>
+                <p>Elígela en la <a href="{% url 'tienda' %}">tienda</a> o escríbenos por WhatsApp. Registramos a tu mascota con su foto, sus señas y cómo contactarte.</p>
             </li>
             <li>
                 <h3>Pónsela en el collar</h3>
@@ -74,7 +74,8 @@
                     <li><strong>Su foto y sus señas</strong>Para confirmar que es la mascota correcta.</li>
                     <li><strong>Un botón de WhatsApp con el mensaje ya escrito</strong>Te llega directo a ti, o al equipo si prefieres no mostrar tu número.</li>
                     <li><strong>La opción de compartir su ubicación</strong>Solo si la persona acepta. La placa no tiene GPS ni rastrea a nadie.</li>
-                    <li><strong>Datos de salud importantes</strong>Alergias o medicamentos que necesita saber quien la cuide mientras vuelve contigo.</li>
+                    <li><strong>Su ficha médica</strong>Alergias, medicamentos, vacunas y su veterinario, para que quien la cuide mientras vuelve contigo sepa qué hacer.</li>
+                    <li><strong>Un aviso en rojo si la estás buscando</strong>Si se pierde, activamos el modo extraviada: su perfil lo dice en grande y cada escaneo te llega como urgente.</li>
                 </ul>
             </div>
         </div>
@@ -152,6 +153,7 @@
                 <p>Tómale una foto de cuerpo completo cada pocos meses. Es lo primero que vas a necesitar si se pierde.</p>
             </div>
         </div>
+        <a class="btn btn-outline-primary mt-3" href="{% url 'consejos' %}">Ver todos los consejos: vacunas, alimentación y más</a>
     </div>
 </section>
 
@@ -208,7 +210,7 @@
             </details>
             <details>
                 <summary>¿Cuánto cuesta?</summary>
-                <p>La placa con su registro cuesta {{ PRECIO_PLACA }}.</p>
+                <p>La placa con su registro cuesta {{ PRECIO_PLACA }}. En la <a href="{% url 'tienda' %}">tienda</a> están todos los modelos, también collares y placas de repuesto.</p>
             </details>
         </div>
     </div>
@@ -221,7 +223,10 @@
             <p class="mb-0">{{ PRECIO_PLACA }}. Te respondemos por WhatsApp.</p>
         </div>
         {% if WHATSAPP_PEDIR_PLACA %}
-            <a class="btn btn-whatsapp btn-lg" href="{{ WHATSAPP_PEDIR_PLACA }}" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-dark btn-lg" href="{% url 'tienda' %}">Ver la tienda</a>
+                <a class="btn btn-whatsapp btn-lg" href="{{ WHATSAPP_PEDIR_PLACA }}" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+            </div>
         {% endif %}
     </div>
 </section>

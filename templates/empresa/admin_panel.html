@@ -15,7 +15,9 @@
                 <a href="{% url 'registrar_mascota' %}" class="btn btn-success">Registrar mascota</a>
                 <a href="{% url 'listar_mascotas' %}" class="btn btn-primary">Ver mascotas</a>
                 <a href="{% url 'listar_propietarios' %}" class="btn btn-primary">Ver propietarios</a>
-                <a href="/admin/" class="btn btn-dark">Django Admin</a>
+                <a href="{% url 'listar_reportes_mascota' %}" class="btn btn-primary">Reportes</a>
+                <a href="{% url 'manual' %}#equipo" class="btn btn-outline-primary">Manual del equipo</a>
+                <a href="/admin/" class="btn btn-dark">Django Admin (tienda y mensajes)</a>
                 <form method="post" action="{% url 'logout' %}" class="d-inline">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-outline-danger">Cerrar sesión</button>

@@ -22,8 +22,14 @@ El sistema incorpora opciones de privacidad para que el propietario decida si de
 - Liberación automática de placas QR al eliminar una mascota.
 - Perfil público de mascota accesible mediante QR.
 - Control de privacidad de datos del propietario.
-- Contacto alternativo mediante asociación civil.
-- Validación de formularios.
+- Contacto alternativo por WhatsApp del equipo cuando el dueño oculta sus datos.
+- Botón de WhatsApp en el perfil público con el mensaje y la ubicación ya escritos.
+- Avisos por correo y Telegram cuando escanean la placa o reportan a la mascota.
+- Modo extraviada: aviso en rojo en el perfil y avisos urgentes.
+- Ficha médica con alergias, medicamentos, vacunas y veterinario.
+- Tienda con carrito que arma el pedido por WhatsApp (productos editables en el admin de Django).
+- Páginas públicas de consejos de cuidado, manual de usuario y contacto.
+- Validación de formularios en el servidor y en el navegador, con mensajes en español.
 - Reutilización de propietarios existentes para evitar duplicados.
 - Reporte público de mascota encontrada.
 - Registro de ubicación aproximada bajo consentimiento del usuario.
@@ -77,8 +83,9 @@ La rama principal se está preparando para producción: la configuración se lee
 - La geolocalización es aproximada y depende del navegador, dispositivo, señal GPS, red WiFi o datos móviles.
 - Para pruebas remotas se recomienda utilizar un túnel HTTPS temporal como ngrok.
 - La autenticación está orientada al panel administrativo y gestión interna.
-- No incluye notificaciones automáticas por correo, SMS o WhatsApp.
-- No incluye integración real con una asociación civil externa.
+- Los avisos automáticos llegan por correo y Telegram; por WhatsApp solo se abren mensajes que envía la persona (no hay API de WhatsApp Business).
+- La tienda no cobra en línea: el pedido se confirma y se paga por WhatsApp.
+- Los dueños no tienen cuenta: el modo extraviada y la ficha médica los captura el equipo.
 - No incluye aplicación móvil nativa.
 - No incluye reconocimiento visual de mascotas mediante inteligencia artificial.
 
