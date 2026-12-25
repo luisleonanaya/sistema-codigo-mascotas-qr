@@ -30,6 +30,11 @@ class Propietario(models.Model):
         verbose_name="Mostrar datos de contacto al público"
     )
 
+    recibir_avisos = models.BooleanField(
+        default=True,
+        verbose_name="Recibir un correo cuando alguien escanee la placa o reporte a la mascota"
+    )
+
     fecha_registro = models.DateTimeField(default=now)
 
     estado = models.CharField(
@@ -97,6 +102,40 @@ class Mascota(models.Model):
     foto = models.ImageField(upload_to="mascotas/", blank=True, null=True)
     fecha_registro = models.DateTimeField(default=now)
     estado = models.CharField(max_length=20, default="Activo")
+
+    # Modo extraviada: el perfil público muestra un aviso en rojo y los
+    # avisos de escaneo se marcan como urgentes.
+    extraviada = models.BooleanField(default=False)
+    extraviada_desde = models.DateTimeField(blank=True, null=True)
+    mensaje_extravio = models.TextField(
+        "Mensaje para quien la encuentre",
+        blank=True,
+        default="",
+        help_text="Dónde y cuándo se perdió, si necesita un cuidado especial, etc.",
+    )
+
+    # Ficha médica. Se muestra en el perfil público porque quien encuentra
+    # a la mascota necesita saber de alergias o medicamentos.
+    ESTERILIZADA_CHOICES = [("", "Sin dato"), ("Sí", "Sí"), ("No", "No")]
+    esterilizada = models.CharField(
+        max_length=2, choices=ESTERILIZADA_CHOICES, blank=True, default=""
+    )
+    alergias = models.TextField(blank=True, default="")
+    medicamentos = models.TextField("Medicamentos que toma", blank=True, default="")
+    veterinario_nombre = models.CharField("Veterinario o clínica", max_length=150, blank=True, default="")
+    veterinario_telefono = models.CharField("Teléfono del veterinario", max_length=20, blank=True, default="")
+
+    @property
+    def tiene_ficha_medica(self):
+        return bool(
+            self.estado_salud
+            or self.alergias
+            or self.medicamentos
+            or self.esterilizada
+            or self.veterinario_nombre
+            or self.veterinario_telefono
+            or self.vacunas.exists()
+        )
 
     @property
     def codigo_qr(self):
@@ -236,3 +275,63 @@ class ReporteMascotaEncontrada(models.Model):
         if self.mascota:
             return f"Reporte de {self.mascota.nombre} - {self.estado_reporte}"
         return f"Reporte {self.id} - {self.estado_reporte}"
+
+
+class Vacuna(models.Model):
+    mascota = models.ForeignKey(Mascota, on_delete=models.CASCADE, related_name="vacunas")
+    nombre = models.CharField("Vacuna", max_length=100)
+    fecha_aplicacion = models.DateField("Fecha de aplicación")
+    proxima_dosis = models.DateField("Próxima dosis", blank=True, null=True)
+
+    class Meta:
+        ordering = ["-fecha_aplicacion"]
+
+    def __str__(self):
+        return f"{self.nombre} ({self.fecha_aplicacion:%d/%m/%Y})"
+
+
+class Producto(models.Model):
+    ESPECIE_CHOICES = [("Todas", "Todas"), ("Perro", "Perro"), ("Gato", "Gato")]
+    FORMA_CHOICES = [
+        ("redonda", "Placa redonda"),
+        ("hueso", "Placa de hueso"),
+        ("mini", "Placa mini"),
+        ("collar", "Collar con placa"),
+        ("repuesto", "Placa de repuesto"),
+    ]
+
+    nombre = models.CharField(max_length=120)
+    descripcion = models.TextField()
+    precio = models.DecimalField(max_digits=8, decimal_places=2)
+    especie = models.CharField(max_length=10, choices=ESPECIE_CHOICES, default="Todas")
+    forma = models.CharField(
+        max_length=10,
+        choices=FORMA_CHOICES,
+        default="redonda",
+        help_text="Define el dibujo que se muestra en la tienda.",
+    )
+    activo = models.BooleanField("Visible en la tienda", default=True)
+    orden = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["orden", "nombre"]
+
+    def __str__(self):
+        return self.nombre
+
+
+class MensajeContacto(models.Model):
+    nombre = models.CharField(max_length=100)
+    correo = models.EmailField()
+    telefono = models.CharField(max_length=20, blank=True, default="")
+    mensaje = models.TextField()
+    fecha = models.DateTimeField(default=now)
+    atendido = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-fecha"]
+        verbose_name = "mensaje de contacto"
+        verbose_name_plural = "mensajes de contacto"
+
+    def __str__(self):
+        return f"{self.nombre} ({self.fecha:%d/%m/%Y})"

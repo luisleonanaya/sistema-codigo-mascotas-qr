@@ -1,38 +1,34 @@
 {% extends "base.html" %}
 
-{% block title %}Contacto - Sistema de Mascotas{% endblock %}
+{% block title %}Contacto · Mascota Contigo{% endblock %}
 
 {% block content %}
-<header class="bg-primary text-white text-center py-4 mb-4">
-    <div class="container">
-        <h1 class="display-5">Contacto</h1>
-        <p class="lead">Déjanos tus dudas o comentarios sobre el sistema.</p>
-    </div>
-</header>
-
-<main class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-7">
-            <div class="card shadow">
-                <div class="card-body">
-                    <h3 class="card-title text-center mb-4">Envíanos un mensaje</h3>
-                    <form method="post">
+<main class="container py-5">
+    <div class="row g-5">
+        <div class="col-lg-5">
+            <h1 class="fw-bold">Escríbenos</h1>
+            <p class="lead">Dudas sobre las placas, un pedido o algo que no funciona: te respondemos por correo.</p>
+            {% if WHATSAPP_PEDIR_PLACA %}
+                <p>¿Es urgente o se perdió tu mascota? Por WhatsApp respondemos más rápido.</p>
+                <a class="btn btn-whatsapp" href="{{ WHATSAPP_AVISAR_PERDIDA }}" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+            {% endif %}
+        </div>
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
                         {% csrf_token %}
-                        <div class="mb-3">
-                            <label for="nombre" class="form-label">Nombre:</label>
-                            <input type="text" class="form-control" id="nombre" name="nombre" placeholder="Escribe tu nombre" required>
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>
+                        {% endif %}
+                        {% include "empresa/_campo.html" with campo=form.nombre %}
+                        {% include "empresa/_campo.html" with campo=form.correo %}
+                        {% include "empresa/_campo.html" with campo=form.telefono %}
+                        {% include "empresa/_campo.html" with campo=form.mensaje %}
+                        <div class="campo-trampa" aria-hidden="true">
+                            {{ form.sitio_web.label_tag }} {{ form.sitio_web }}
                         </div>
-                        <div class="mb-3">
-                            <label for="correo" class="form-label">Correo:</label>
-                            <input type="email" class="form-control" id="correo" name="correo" placeholder="Escribe tu correo electrónico" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="mensaje" class="form-label">Mensaje:</label>
-                            <textarea class="form-control" id="mensaje" name="mensaje" rows="4" placeholder="Escribe tu mensaje" required></textarea>
-                        </div>
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-primary">Enviar</button>
-                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100">Enviar mensaje</button>
                     </form>
                 </div>
             </div>

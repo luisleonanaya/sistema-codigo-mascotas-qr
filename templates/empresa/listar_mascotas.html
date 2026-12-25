@@ -23,7 +23,10 @@
             <tbody>
                 {% for mascota in mascotas %}
                 <tr>
-                    <td>{{ mascota.nombre|default:"Sin nombre" }}</td>
+                    <td>
+                        {{ mascota.nombre|default:"Sin nombre" }}
+                        {% if mascota.extraviada %}<span class="badge bg-danger ms-1">Extraviada</span>{% endif %}
+                    </td>
                     <td>{{ mascota.tipo|default:"-" }}</td>
                     <td>{{ mascota.raza|default:"-" }}</td>
                     <td>
@@ -35,7 +38,10 @@
                     </td>
                     <td class="text-center">
                         <a href="{% url 'detalles_mascota' mascota.id %}" class="btn btn-sm btn-primary">Ver</a>
-                        <form action="{% url 'borrar_mascota' mascota.id %}" method="post" class="d-inline">
+                        <a href="{% url 'editar_mascota' mascota.id %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                        <a href="{% url 'ficha_medica' mascota.id %}" class="btn btn-sm btn-outline-primary">Ficha médica</a>
+                        <a href="{% url 'estado_extravio' mascota.id %}" class="btn btn-sm {% if mascota.extraviada %}btn-danger{% else %}btn-outline-danger{% endif %}">{% if mascota.extraviada %}Extraviada{% else %}Se perdió{% endif %}</a>
+                        <form action="{% url 'borrar_mascota' mascota.id %}" method="post" class="d-inline" data-confirmar="¿Eliminar a {{ mascota.nombre|default:'esta mascota' }}? Se borran también su ficha y sus reportes.">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
                         </form>

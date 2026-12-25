@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Manual de usuario · Mascota Contigo{% endblock %}
+{% block description %}Cómo funciona Mascota Contigo: pedir tu placa, qué pasa cuando alguien la escanea, modo extraviada y ficha médica.{% endblock %}
+
+{% block content %}
+<header class="pagina-cabecera">
+    <div class="container">
+        <h1>Manual de usuario</h1>
+        <p class="bajada">Cómo usar Mascota Contigo, seas dueño, hayas encontrado una mascota o formes parte del equipo.</p>
+        <label class="visually-hidden" for="buscar-manual">Buscar en el manual</label>
+        <input type="search" id="buscar-manual" class="form-control buscador" placeholder="Buscar: extraviada, vacunas, WhatsApp…" autocomplete="off">
+        <p class="small text-muted mt-2 mb-0" id="sin-resultados" hidden>No encontramos ese tema. Prueba con otra palabra o <a href="{% url 'contacto' %}">escríbenos</a>.</p>
+    </div>
+</header>
+
+<div class="container pb-5">
+    <div class="row g-4 g-lg-5">
+        <nav class="col-lg-3 d-none d-lg-block" aria-label="Secciones del manual">
+            <ul class="indice">
+                <li><a href="#duenos">Para dueños</a></li>
+                <li><a href="#encontre">Si encontraste una mascota</a></li>
+                {% if user.is_authenticated %}<li><a href="#equipo">Para el equipo</a></li>{% endif %}
+            </ul>
+        </nav>
+
+        <div class="col-lg-9 manual">
+            <h2 id="duenos" class="manual-parte">Para dueños</h2>
+
+            <section class="manual-seccion">
+                <h3>1. Pide tu placa</h3>
+                <p>Elige tu placa en la <a href="{% url 'tienda' %}">tienda</a> y envía el pedido por WhatsApp, o escríbenos directo. Te pedimos:</p>
+                <ul>
+                    <li>Nombre, tipo, raza, color y señas de tu mascota, con una foto reciente.</li>
+                    <li>Tu nombre, correo y teléfono.</li>
+                    <li>Si quieres que tu nombre y teléfono aparezcan en su perfil. Si prefieres que no, quien la encuentre le escribe al equipo y nosotros te avisamos.</li>
+                    <li>Si quieres recibir un correo cada vez que alguien escanee su placa.</li>
+                </ul>
+            </section>
+
+            <section class="manual-seccion">
+                <h3>2. Pónsela en el collar</h3>
+                <p>Cada placa tiene un código QR único que abre el perfil de tu mascota. Revisa de vez en cuando que el código no esté rayado; si se daña, pide una placa de repuesto con el mismo perfil.</p>
+            </section>
+
+            <section class="manual-seccion">
+                <h3>3. Qué pasa cuando alguien la escanea</h3>
+                <p>La persona abre la cámara de su celular, apunta al código y ve el perfil de tu mascota: su foto, sus señas y su ficha médica. Desde ahí puede:</p>
+                <ul>
+                    <li>Escribirte por WhatsApp con un toque; el mensaje ya va escrito.</li>
+                    <li>Compartir su ubicación, solo si acepta. La placa no tiene GPS.</li>
+                    <li>Enviar un reporte sin WhatsApp.</li>
+                </ul>
+                <p>Tú recibes un correo cuando abren el perfil desde la placa, cuando comparten la ubicación y cuando envían un reporte. Para no llenar tu bandeja, si alguien recarga la página varias veces solo te llega un aviso cada 30 minutos.</p>
+            </section>
+
+            <section class="manual-seccion destacado-rojo">
+                <h3>4. Si se pierde: modo extraviada</h3>
+                <p>Escríbenos por WhatsApp en cuanto notes que no está. El equipo activa el <strong>modo extraviada</strong> y en ese momento:</p>
+                <ul>
+                    <li>Su perfil público muestra un aviso en rojo de que la estás buscando, con tu mensaje (dónde se perdió, si es miedosa, etc.).</li>
+                    <li>El botón para escribirte por WhatsApp aparece hasta arriba, más grande.</li>
+                    <li>Los avisos se marcan como <strong>urgentes</strong> y te llegan con más frecuencia: hasta uno cada 5 minutos.</li>
+                </ul>
+                <p class="mb-0">Cuando aparezca, avísanos para quitar el aviso.</p>
+            </section>
+
+            <section class="manual-seccion">
+                <h3>5. Ficha médica</h3>
+                <p>Su perfil puede mostrar si está esterilizada, sus alergias, los medicamentos que toma, sus vacunas y los datos de su veterinario. Así, quien la cuide mientras vuelve contigo sabe qué no darle y a quién llamar. Mándanos su cartilla de vacunación y la capturamos.</p>
+            </section>
+
+            <section class="manual-seccion">
+                <h3>6. Cambiar sus datos</h3>
+                <p>Si cambias de teléfono, de casa o quieres ocultar tus datos, <a href="{% url 'contacto' %}">escríbenos</a>. La placa no cambia: el código sigue llevando al mismo perfil.</p>
+            </section>
+
+            <h2 id="encontre" class="manual-parte">Si encontraste una mascota</h2>
+
+            <section class="manual-seccion">
+                <h3>Cómo ayudarla a volver</h3>
+                <ol>
+                    <li>Acércate solo si es seguro, con calma y sin perseguirla.</li>
+                    <li>Escanea el código de su placa con la cámara de tu celular. No necesitas descargar nada.</li>
+                    <li>Toca el botón de WhatsApp para escribir a su familia. Si quieres, comparte tu ubicación antes, para que el mensaje la incluya.</li>
+                    <li>Si no tienes WhatsApp, envía un reporte desde el mismo perfil.</li>
+                    <li>Revisa su ficha médica: si tiene alergias o toma medicamentos, ahí lo dice.</li>
+                </ol>
+                <p class="mb-0">¿El código no se lee? <a href="{{ WHATSAPP_NO_PUEDO_ESCANEAR }}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> con una foto de la placa.</p>
+            </section>
+
+            {% if user.is_authenticated %}
+            <h2 id="equipo" class="manual-parte">Para el equipo</h2>
+
+            <section class="manual-seccion">
+                <h3>Generar e imprimir placas</h3>
+                <p>En <a href="{% url 'listar_placas_qr' %}">Placas QR</a>, usa <strong>Generar placas</strong>: elige el tipo de mascota y la cantidad (de 1 a 300). Cada placa queda <em>Disponible</em> hasta que se asigna. Desde la lista puedes descargar cada QR o imprimir una hoja con varias.</p>
+            </section>
+
+            <section class="manual-seccion">
+                <h3>Registrar una mascota</h3>
+                <ol>
+                    <li>Entra a <a href="{% url 'registrar_mascota' %}">Registrar mascota</a>.</li>
+                    <li>Captura los datos del propietario. Si su correo ya existe, el sistema reutiliza al mismo propietario.</li>
+                    <li>Elige el tipo de mascota; la lista de placas muestra solo las disponibles de ese tipo.</li>
+                    <li>Sube la foto (JPG, PNG o WebP de hasta 10 MB). El sistema la reduce y le quita la ubicación GPS y los demás metadatos.</li>
+                </ol>
+                <p class="mb-0">Si algún dato no cumple las reglas (teléfono de 10 dígitos, nombre solo con letras, fecha que no sea futura…), el campo se marca en rojo con la explicación.</p>
+            </section>
+
+            <section class="manual-seccion">
+                <h3>Ficha médica y vacunas</h3>
+                <p>En <a href="{% url 'listar_mascotas' %}">Mascotas</a>, botón <strong>Ficha médica</strong>. Captura alergias, medicamentos, esterilización y veterinario. En vacunas, llena una fila por vacuna; para agregar más, guarda y aparecerá otra fila vacía. Para borrar una vacuna, marca su casilla <em>Borrar</em> y guarda.</p>
+            </section>
+
+            <section class="manual-seccion destacado-rojo">
+                <h3>Activar el modo extraviada</h3>
+                <ol>
+                    <li>En <a href="{% url 'listar_mascotas' %}">Mascotas</a>, botón <strong>Se perdió</strong>.</li>
+                    <li>Escribe el mensaje que verá quien la encuentre: dónde y cuándo se perdió, y cualquier indicación.</li>
+                    <li>Presiona <strong>Marcar como extraviada</strong>. La lista muestra la etiqueta roja <em>Extraviada</em>.</li>
+                    <li>Cuando aparezca, entra al mismo botón y presiona <strong>Ya apareció</strong>.</li>
+                </ol>
+            </section>
+
+            <section class="manual-seccion">
+                <h3>Atender reportes</h3>
+                <p>En <a href="{% url 'listar_reportes_mascota' %}">Reportes</a> llegan los mensajes de "Encontré esta mascota". Cambia el estado a <em>En seguimiento</em> mientras contactan a la familia. Para marcarlo como <em>Resuelto</em>, el sistema pide elegir el resultado y explicar qué pasó.</p>
+            </section>
+
+            <section class="manual-seccion">
+                <h3>Tienda y mensajes de contacto</h3>
+                <p>En el <a href="/admin/">administrador de Django</a>:</p>
+                <ul>
+                    <li><strong>Productos:</strong> cambia precios, descripciones y el orden, o desmarca <em>Visible en la tienda</em> para ocultar uno. Los cambios se ven al momento.</li>
+                    <li><strong>Mensajes de contacto:</strong> todo lo que llega del formulario de contacto. Marca <em>Atendido</em> cuando respondas.</li>
+                </ul>
+            </section>
+
+            <section class="manual-seccion">
+                <h3>Configuración en Heroku</h3>
+                <p>En Heroku, <em>Settings → Config Vars</em>:</p>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead><tr><th>Variable</th><th>Para qué sirve</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>WHATSAPP_EQUIPO</code></td><td>Número del equipo con lada 52; lo usan todos los botones de WhatsApp.</td></tr>
+                            <tr><td><code>PRECIO_PLACA</code></td><td>Precio que se muestra en la página de inicio.</td></tr>
+                            <tr><td><code>EMAIL_HOST_USER</code>, <code>EMAIL_HOST_PASSWORD</code></td><td>Cuenta de Gmail y contraseña de aplicación que mandan los avisos.</td></tr>
+                            <tr><td><code>ALERTAS_EMAIL</code></td><td>Correos del equipo que reciben cada aviso, separados por comas.</td></tr>
+                            <tr><td><code>TELEGRAM_BOT_TOKEN</code>, <code>TELEGRAM_CHAT_ID</code></td><td>Bot y grupo de Telegram para avisos al momento.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var buscador = document.getElementById("buscar-manual");
+    var secciones = document.querySelectorAll(".manual-seccion");
+    var partes = document.querySelectorAll(".manual-parte");
+    var vacio = document.getElementById("sin-resultados");
+
+    function normalizar(texto) {
+        return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    buscador.addEventListener("input", function () {
+        var palabras = normalizar(buscador.value).split(/\s+/).filter(Boolean);
+        var visibles = 0;
+        secciones.forEach(function (seccion) {
+            var texto = normalizar(seccion.textContent);
+            var coincide = palabras.every(function (p) { return texto.indexOf(p) !== -1; });
+            seccion.hidden = !coincide;
+            if (coincide) visibles++;
+        });
+        partes.forEach(function (parte) {
+            var hay = false;
+            var nodo = parte.nextElementSibling;
+            while (nodo && !nodo.classList.contains("manual-parte")) {
+                if (nodo.classList.contains("manual-seccion") && !nodo.hidden) hay = true;
+                nodo = nodo.nextElementSibling;
+            }
+            parte.hidden = !hay;
+        });
+        vacio.hidden = visibles > 0;
+    });
+})();
+</script>
+{% endblock %}

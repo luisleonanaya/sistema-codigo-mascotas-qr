@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}El proyecto · Mascota Contigo{% endblock %}
+{% block description %}Mascota Contigo es un proyecto sin fines de lucro para que las mascotas extraviadas vuelvan pronto a casa.{% endblock %}
+
+{% block content %}
+<header class="pagina-cabecera">
+    <div class="container">
+        <h1>Un proyecto sin fines de lucro</h1>
+        <p class="bajada">Mascota Contigo busca que las mascotas extraviadas vuelvan pronto a casa. No vendemos datos ni publicidad: la cuota de cada placa cubre su material y su grabado.</p>
+    </div>
+</header>
+
+<section class="seccion pt-3">
+    <div class="container">
+        <h2>Por qué existe</h2>
+        <div class="cifras">
+            <div>
+                <p class="cifra">69.8 %</p>
+                <p>de los hogares en México convive con al menos una mascota.</p>
+                <p class="fuente-cifra">INEGI, ENBIARE 2021</p>
+            </div>
+            <div>
+                <p class="cifra">15 %</p>
+                <p>de los perros recuperados volvió a casa gracias a una placa o un microchip.</p>
+                <p class="fuente-cifra">Weiss et al., 2012</p>
+            </div>
+            <div>
+                <p class="cifra">97.2 millones</p>
+                <p>de personas en México usan celular y pueden escanear un código QR.</p>
+                <p class="fuente-cifra">INEGI e IFT, ENDUTIH 2023</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="seccion fondo-menta">
+    <div class="container">
+        <h2>Lo que hay hoy no garantiza el contacto</h2>
+        <div class="row g-4 mt-1">
+            <div class="col-md-4">
+                <h3 class="h5 fw-bold">Placa grabada</h3>
+                <p>Tiene poco espacio y sus datos no se pueden actualizar. Si cambias de teléfono, la placa se queda con el número viejo.</p>
+            </div>
+            <div class="col-md-4">
+                <h3 class="h5 fw-bold">Microchip</h3>
+                <p>Solo se lee con un lector que tienen clínicas o albergues. Quien encuentra a la mascota en la calle no puede saber de quién es.</p>
+            </div>
+            <div class="col-md-4">
+                <h3 class="h5 fw-bold">Redes sociales</h3>
+                <p>Dependen del alcance de cada publicación y no dejan un registro del caso.</p>
+            </div>
+        </div>
+        <p class="bajada mt-3 mb-0">Una placa con código QR se lee con cualquier celular, lleva a datos que se pueden actualizar y protege la privacidad de la familia.</p>
+    </div>
+</section>
+
+<section class="seccion">
+    <div class="container">
+        <h2>También es un tema de la ciudad</h2>
+        <div class="row g-4 mt-1">
+            <div class="col-md-4">
+                <h3 class="h5 fw-bold">Basura dispersa</h3>
+                <p>Un animal extraviado que no vuelve se vuelve callejero: rompe bolsas y contenedores buscando comida y dispersa los residuos.</p>
+            </div>
+            <div class="col-md-4">
+                <h3 class="h5 fw-bold">Fauna y salud</h3>
+                <p>Los perros de libre tránsito depredan y perturban la fauna silvestre y transmiten enfermedades. Hasta 99 % de los casos de rabia en personas en el mundo proviene de perros.</p>
+            </div>
+            <div class="col-md-4">
+                <h3 class="h5 fw-bold">Tenencia responsable</h3>
+                <p>Devolver pronto a una mascota reduce el tiempo que pasa en la calle. Identificarla es parte de cuidarla.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="seccion proposito" id="asociacion">
+    <div class="container">
+        <h2>Plan con una asociación de protección animal</h2>
+        <p class="mb-4" style="max-width: 44rem;">Nos pusimos en contacto con una asociación de protección animal local para operar el servicio juntos. Ahora que el sistema ya funciona, se lo vamos a presentar con este plan de trabajo.</p>
+        <ol class="plan">
+            <li>
+                <p class="plan-estado">En curso</p>
+                <h3>Piloto</h3>
+                <p>El sistema está en línea en mascotacontigo.me, con placas de prueba, avisos y reportes funcionando.</p>
+            </li>
+            <li>
+                <p class="plan-estado">Siguiente paso</p>
+                <h3>Presentación a la asociación</h3>
+                <p>Demostración del sistema y del plan: qué hace cada parte, costos de las placas y cómo se atienden los reportes.</p>
+            </li>
+            <li>
+                <p class="plan-estado">Propuesta</p>
+                <h3>Operación conjunta</h3>
+                <p>La asociación sería el contacto intermediario cuando una familia prefiere no mostrar sus datos, y las placas se entregarían en sus jornadas de adopción, vacunación y esterilización.</p>
+            </li>
+            <li>
+                <p class="plan-estado">Propuesta</p>
+                <h3>Seguimiento</h3>
+                <p>Un informe periódico de mascotas reportadas y recuperadas, y mejoras al sistema según lo que pidan las familias y la asociación.</p>
+            </li>
+        </ol>
+    </div>
+</section>
+
+<section class="seccion">
+    <div class="container">
+        <div class="row g-4 g-lg-5">
+            <div class="col-md-6">
+                <h2>De dónde viene</h2>
+                <p>Mascota Contigo empezó como un proyecto de la Maestría en Tecnologías de la Información del Tecnológico de Estudios Superiores de Cuautitlán Izcalli (TESCI), en 2026. Se presentó en el 3er Coloquio de Ciencia, Tecnología y Humanidades del TESCI.</p>
+            </div>
+            <div class="col-md-6">
+                <h2>¿Eres una asociación o un municipio?</h2>
+                <p>Si te interesa usar el sistema en tu comunidad, escríbenos. Podemos mostrarte cómo funciona y adaptar el plan a tu forma de trabajar.</p>
+                <a class="btn btn-primary" href="{% url 'contacto' %}">Escribir al equipo</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="seccion pt-0 fuentes">
+    <div class="container">
+        <h2 class="h4">Fuentes</h2>
+        <ul>
+            <li><a href="https://www.inegi.org.mx/programas/enbiare/2021/" target="_blank" rel="noopener">INEGI. Encuesta Nacional de Bienestar Autorreportado (ENBIARE) 2021.</a></li>
+            <li><a href="https://doi.org/10.3390/ani2020301" target="_blank" rel="noopener">Weiss, E., Slater, M. y Lord, L. (2012). Frequency of lost dogs and cats in the United States and the methods used to locate them. <em>Animals</em>, 2(2), 301–315.</a></li>
+            <li><a href="https://www.inegi.org.mx/programas/dutih/2023/" target="_blank" rel="noopener">INEGI e IFT. Encuesta Nacional sobre Disponibilidad y Uso de Tecnologías de la Información en los Hogares (ENDUTIH) 2023.</a></li>
+            <li><a href="https://www.who.int/es/news-room/fact-sheets/detail/rabies" target="_blank" rel="noopener">Organización Mundial de la Salud (2024). Rabia: nota descriptiva.</a></li>
+            <li><a href="https://doi.org/10.1016/j.biocon.2012.07.005" target="_blank" rel="noopener">Hughes, J. y Macdonald, D. W. (2013). A review of the interactions between free-roaming domestic dogs and wildlife. <em>Biological Conservation</em>, 157, 341–351.</a></li>
+        </ul>
+    </div>
+</section>
+{% endblock %}

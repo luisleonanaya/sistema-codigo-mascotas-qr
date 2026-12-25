@@ -1,68 +1,252 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Inicio - Sistema de Mascotas{% endblock %}
+{% block title %}Mascota Contigo · Placas QR para que tu mascota vuelva a casa{% endblock %}
+{% block pie_margen %}{% endblock %}
 
 {% block content %}
-<header class="bg-primary text-white text-center py-5 mb-4">
+<section class="portada">
     <div class="container">
-        <h1 class="display-4">Bienvenido al Sistema de Mascotas</h1>
-        <p class="lead">Registra mascotas, consulta propietarios y gestiona códigos QR de identificación.</p>
-    </div>
-</header>
-
-<section class="container">
-    <div class="row text-center">
-        <div class="col-md-4 mb-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Servicios</h5>
-                    <p class="card-text">Conoce las funciones disponibles para el registro y cuidado de mascotas.</p>
-                    <a href="{% url 'servicios' %}" class="btn btn-primary">Ver servicios</a>
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-lg-6">
+                <h1>Que tu mascota siempre tenga cómo volver a casa</h1>
+                <p class="entrada">
+                    Una placa con código QR que cualquiera puede escanear con su celular.
+                    Quien encuentre a tu mascota ve su foto, te escribe por WhatsApp con un toque
+                    y, si acepta, te comparte dónde está.
+                </p>
+                <div class="d-flex flex-wrap gap-2 my-4">
+                    {% if WHATSAPP_PEDIR_PLACA %}
+                        <a class="btn btn-laton btn-lg" href="{{ WHATSAPP_PEDIR_PLACA }}" target="_blank" rel="noopener">Pide tu placa por WhatsApp</a>
+                    {% endif %}
+                    <a class="btn btn-outline-primary btn-lg" href="#perdi-encontre">Encontré una mascota</a>
                 </div>
+                <p class="nota mb-0">Proyecto sin fines de lucro. Cuota de recuperación por placa: {{ PRECIO_PLACA }}. No necesitas descargar ninguna app.</p>
             </div>
-        </div>
-
-        <div class="col-md-4 mb-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Registrar mascotas</h5>
-                    <p class="card-text">Asocia una mascota con su propietario y un código QR de identificación.</p>
-                    <a href="{% url 'registrar_mascota' %}" class="btn btn-success">Registrar mascota</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4 mb-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Lista de mascotas</h5>
-                    <p class="card-text">Consulta las mascotas registradas y revisa sus detalles.</p>
-                    <a href="{% url 'listar_mascotas' %}" class="btn btn-primary">Ver mascotas</a>
+            <div class="col-lg-6">
+                <div class="escena">
+                    <img class="foto" src="{% static 'empresa/img/corgi.jpg' %}" alt="Perro corgi sonriendo" width="900" height="1350" fetchpriority="high">
+                    {% include "empresa/_placa.svg.html" %}
                 </div>
             </div>
         </div>
     </div>
+</section>
 
-    <div class="row text-center mt-2">
-        <div class="col-md-6 mb-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Propietarios</h5>
-                    <p class="card-text">Consulta la información de los propietarios registrados.</p>
-                    <a href="{% url 'listar_propietarios' %}" class="btn btn-outline-primary">Ver propietarios</a>
+<section class="seccion historia" aria-labelledby="historia-titulo">
+    <div class="container">
+        <h2 id="historia-titulo">Del extravío al reencuentro: la historia de Max</h2>
+        <p class="bajada">Así funciona en la vida diaria, sin instalar ninguna aplicación.</p>
+        <ol class="vinetas">
+            <li><img src="{% static 'empresa/img/max_1.jpg' %}" alt="Un niño busca a su gato Max en la calle: ¡Max, dónde estás?" width="426" height="424" loading="lazy"><p>Max, el gato, se sale de casa y se pierde.</p></li>
+            <li><img src="{% static 'empresa/img/max_2.jpg' %}" alt="Una vecina encuentra al gato y ve que lleva una placa con código QR" width="536" height="424" loading="lazy"><p>Una vecina lo encuentra y ve que trae una placa con código QR.</p></li>
+            <li><img src="{% static 'empresa/img/max_3.jpg' %}" alt="La vecina escanea la placa con la cámara de su celular" width="404" height="408" loading="lazy"><p>La escanea con la cámara de su celular.</p></li>
+            <li><img src="{% static 'empresa/img/max_4.jpg' %}" alt="En el celular aparece el perfil de Max con el contacto de su dueño" width="558" height="408" loading="lazy"><p>Se abre el perfil de Max con el contacto que su familia autorizó.</p></li>
+            <li><img src="{% static 'empresa/img/max_5.jpg' %}" alt="El dueño ve en un mapa la ubicación donde se escaneó la placa" width="432" height="568" loading="lazy"><p>Si ella da permiso, el aviso llega con la ubicación aproximada.</p></li>
+            <li><img src="{% static 'empresa/img/max_6.jpg' %}" alt="El niño abraza a Max: ¡Mascota recuperada!" width="530" height="568" loading="lazy"><p>La familia va por él. Max vuelve a casa.</p></li>
+        </ol>
+    </div>
+</section>
+
+<section class="seccion fondo-menta" id="como-funciona">
+    <div class="container">
+        <h2>Cómo funciona</h2>
+        <p class="bajada">Tres pasos, y la placa trabaja por ti cada vez que alguien la escanea.</p>
+        <ol class="pasos">
+            <li>
+                <h3>Pide tu placa</h3>
+                <p>Elígela en la <a href="{% url 'tienda' %}">tienda</a> o escríbenos por WhatsApp. Registramos a tu mascota con su foto, sus señas y cómo contactarte.</p>
+            </li>
+            <li>
+                <h3>Pónsela en el collar</h3>
+                <p>La placa lleva un código QR único que abre el perfil de tu mascota en cualquier celular.</p>
+            </li>
+            <li>
+                <h3>Si alguien la encuentra, te enteras</h3>
+                <p>Quien la escanea te escribe por WhatsApp, y a ti te llega un correo con el aviso al momento.</p>
+            </li>
+        </ol>
+    </div>
+</section>
+
+<section class="seccion">
+    <div class="container">
+        <div class="row g-4 g-lg-5 align-items-center">
+            <div class="col-md-5 order-md-2">
+                <div class="telefono" aria-hidden="true">
+                    <div class="barra-url">mascotacontigo.me</div>
+                    <img src="{% static 'empresa/img/corgi.jpg' %}" alt="">
+                    <p class="nombre">Toby</p>
+                    <p class="senas">Corgi, macho. Mancha blanca en el pecho.</p>
+                    <span class="boton-falso" style="background:#25D366;color:#052E16">Escribir a su familia por WhatsApp</span>
+                    <span class="boton-falso" style="background:var(--pino);color:#fff">Compartir mi ubicación</span>
+                </div>
+            </div>
+            <div class="col-md-7 order-md-1">
+                <h2>Lo que ve quien la encuentra</h2>
+                <p class="bajada mb-4">Basta con la cámara del celular. Nada que instalar, nada que registrar.</p>
+                <ul class="ventajas">
+                    <li><strong>Su foto y sus señas</strong>Para confirmar que es la mascota correcta.</li>
+                    <li><strong>Un botón de WhatsApp con el mensaje ya escrito</strong>Te llega directo a ti, o al equipo si prefieres no mostrar tu número.</li>
+                    <li><strong>La opción de compartir su ubicación</strong>Solo si la persona acepta. La placa no tiene GPS ni rastrea a nadie.</li>
+                    <li><strong>Su ficha médica</strong>Alergias, medicamentos, vacunas y su veterinario, para que quien la cuide mientras vuelve contigo sepa qué hacer.</li>
+                    <li><strong>Un aviso en rojo si la estás buscando</strong>Si se pierde, activamos el modo extraviada: su perfil lo dice en grande y cada escaneo te llega como urgente.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="seccion fondo-menta" id="perdi-encontre">
+    <div class="container">
+        <h2>¿Perdiste o encontraste una mascota?</h2>
+        <p class="bajada mb-4">Las primeras horas cuentan. Esto es lo que más ayuda en cada caso.</p>
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="caso caso-perdi">
+                    <h3>Se perdió la mía</h3>
+                    <ol>
+                        <li>Escríbenos por WhatsApp. Quedamos atentos a cualquier escaneo de su placa.</li>
+                        <li>Busca cerca de casa en las primeras horas. Recorre la zona, llámala por su nombre y lleva su juguete o premio favorito.</li>
+                        <li>Comparte una foto reciente en grupos de vecinos y redes, con la zona y la fecha.</li>
+                        <li>Visita las veterinarias cercanas y el centro de atención animal de tu municipio.</li>
+                        <li>Revisa tu correo y tu WhatsApp: si alguien escanea su placa, te llega el aviso.</li>
+                    </ol>
+                    <a class="btn btn-whatsapp" href="{{ WHATSAPP_AVISAR_PERDIDA }}" target="_blank" rel="noopener">Avisar que se perdió</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="caso caso-encontre">
+                    <h3>Encontré una</h3>
+                    <ol>
+                        <li>Acércate solo si es seguro, con calma y sin perseguirla.</li>
+                        <li>Busca la placa en su collar y escanea el código con la cámara de tu celular.</li>
+                        <li>En su perfil, toca el botón de WhatsApp para escribir a su familia. Si quieres, comparte tu ubicación.</li>
+                        <li>¿No tiene placa? Llévala a una veterinaria para revisar si tiene microchip y publícala en grupos de la zona.</li>
+                    </ol>
+                    <a class="btn btn-outline-primary" href="{{ WHATSAPP_NO_PUEDO_ESCANEAR }}" target="_blank" rel="noopener">No puedo escanear la placa</a>
                 </div>
             </div>
         </div>
+        <img class="foto-ancha mt-4" src="{% static 'empresa/img/golden.jpg' %}" alt="Perro golden retriever descansando en una banqueta" loading="lazy" width="1100" height="733">
+    </div>
+</section>
 
-        <div class="col-md-6 mb-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Contacto</h5>
-                    <p class="card-text">Envía dudas, comentarios o sugerencias sobre el sistema.</p>
-                    <a href="{% url 'contacto' %}" class="btn btn-outline-primary">Ir a contacto</a>
-                </div>
+<section class="seccion" id="consejos">
+    <div class="container">
+        <h2>Consejos para que no se pierda</h2>
+        <p class="bajada">La placa ayuda a que vuelva. Estos hábitos ayudan a que no se vaya.</p>
+        <div class="consejos">
+            <div class="consejo">
+                <i class="bi bi-tag" aria-hidden="true"></i>
+                <h3>La placa siempre puesta</h3>
+                <p>También dentro de casa: muchas mascotas salen por una puerta que se quedó abierta. En gatos usa un collar con broche de seguridad.</p>
+            </div>
+            <div class="consejo">
+                <i class="bi bi-stars" aria-hidden="true"></i>
+                <h3>Cuidado con los cohetes</h3>
+                <p>En fiestas patrias, posadas y Año Nuevo, déjala dentro, en un cuarto tranquilo. El ruido hace que muchas huyan asustadas.</p>
+            </div>
+            <div class="consejo">
+                <i class="bi bi-shield-plus" aria-hidden="true"></i>
+                <h3>Vacunas y desparasitación al día</h3>
+                <p>Sigue el calendario que te indique tu veterinario y guarda su cartilla. Si se pierde, también la protege en la calle.</p>
+            </div>
+            <div class="consejo">
+                <i class="bi bi-heart" aria-hidden="true"></i>
+                <h3>Esterilízala</h3>
+                <p>Disminuye las escapadas en época de celo y evita camadas que muchas veces terminan en la calle.</p>
+            </div>
+            <div class="consejo">
+                <i class="bi bi-droplet" aria-hidden="true"></i>
+                <h3>Agua y sombra</h3>
+                <p>Agua fresca todo el día y un lugar a la sombra. Nunca la dejes en un auto cerrado, ni unos minutos.</p>
+            </div>
+            <div class="consejo">
+                <i class="bi bi-camera" aria-hidden="true"></i>
+                <h3>Una foto reciente</h3>
+                <p>Tómale una foto de cuerpo completo cada pocos meses. Es lo primero que vas a necesitar si se pierde.</p>
             </div>
         </div>
+        <a class="btn btn-outline-primary mt-3" href="{% url 'consejos' %}">Ver todos los consejos: vacunas, alimentación y más</a>
+    </div>
+</section>
+
+<section class="seccion proposito">
+    <div class="container">
+        <div class="row g-4 g-lg-5">
+            <div class="col-md-4">
+                <h2 class="h3">Misión</h2>
+                <p>Ayudar a que las mascotas extraviadas vuelvan pronto con su familia, conectando a quien las encuentra con quien las busca y respetando la privacidad de ambos.</p>
+            </div>
+            <div class="col-md-4">
+                <h2 class="h3">Visión</h2>
+                <p>Una comunidad donde cada mascota esté identificada y perder una no signifique perderla para siempre.</p>
+            </div>
+            <div class="col-md-4">
+                <h2 class="h3">En qué creemos</h2>
+                <ul>
+                    <li>Tú decides qué datos se muestran.</li>
+                    <li>La ubicación solo se comparte si quien escanea acepta.</li>
+                    <li>La prevención va primero; la placa es el respaldo.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="seccion" id="preguntas">
+    <div class="container">
+        <h2>Preguntas frecuentes</h2>
+        <div class="preguntas">
+            <details>
+                <summary>¿Necesito descargar una aplicación?</summary>
+                <p>No. Quien encuentra a tu mascota escanea la placa con la cámara de su celular y su perfil se abre en el navegador.</p>
+            </details>
+            <details>
+                <summary>¿La placa tiene GPS?</summary>
+                <p>No. La placa no rastrea a tu mascota. Cuando alguien la escanea puede compartir su ubicación, solo si acepta, y te llega el aviso con un mapa.</p>
+            </details>
+            <details>
+                <summary>¿Qué datos ve quien la escanea?</summary>
+                <p>La foto y las señas de tu mascota. Tu nombre y tu teléfono solo aparecen si lo autorizas; si no, el mensaje llega al equipo de Mascota Contigo y nosotros te avisamos.</p>
+            </details>
+            <details>
+                <summary>¿Cómo me entero si alguien la escanea?</summary>
+                <p>Te llega un correo cada vez que alguien abre su perfil desde la placa o envía un reporte. El equipo recibe el mismo aviso para darle seguimiento.</p>
+            </details>
+            <details>
+                <summary>¿Sirve para gatos y otras mascotas?</summary>
+                <p>Sí. Hay placas para perros, gatos y otras especies.</p>
+            </details>
+            <details>
+                <summary>¿Qué pasa si cambio de teléfono o de casa?</summary>
+                <p>Escríbenos y actualizamos sus datos. La placa sigue siendo la misma.</p>
+            </details>
+            <details>
+                <summary>¿Cuánto cuesta?</summary>
+                <p>Mascota Contigo es un proyecto sin fines de lucro. Pedimos una cuota de recuperación de {{ PRECIO_PLACA }} por placa, que cubre el material y el grabado. En la <a href="{% url 'tienda' %}">tienda</a> están todos los modelos, también collares y placas de repuesto.</p>
+            </details>
+            <details>
+                <summary>¿Quién está detrás de Mascota Contigo?</summary>
+                <p>Nació como un proyecto de la Maestría en Tecnologías de la Información del TESCI, sin fines de lucro. Estamos en pláticas con una asociación de protección animal local para operarlo juntos. <a href="{% url 'proyecto' %}">Conoce el proyecto</a>.</p>
+            </details>
+        </div>
+    </div>
+</section>
+
+<section class="llamado">
+    <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div>
+            <h2 class="mb-1">Pide la placa de tu mascota</h2>
+            <p class="mb-0">Cuota de recuperación: {{ PRECIO_PLACA }}, sin fines de lucro. Te respondemos por WhatsApp.</p>
+        </div>
+        {% if WHATSAPP_PEDIR_PLACA %}
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-dark btn-lg" href="{% url 'tienda' %}">Ver la tienda</a>
+                <a class="btn btn-whatsapp btn-lg" href="{{ WHATSAPP_PEDIR_PLACA }}" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+            </div>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

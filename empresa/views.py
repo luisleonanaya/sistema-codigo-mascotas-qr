@@ -13,9 +13,30 @@ from django.views.decorators.http import require_POST
 from django.db.models import Q
 from io import BytesIO
 from django.utils import timezone
+from datetime import timedelta
 
-from .forms import EventoQRForm, GenerarPlacasQRForm, MascotaActualizarForm, MascotaForm, PropietarioForm, ReporteMascotaEncontradaForm, ActualizarReporteMascotaForm
-from .models import EventoQR, Mascota, PlacaQR, Propietario, ReporteMascotaEncontrada
+from .avisos import (
+    avisar_contacto,
+    avisar_escaneo,
+    avisar_reporte,
+    contacto_whatsapp,
+    coordenadas,
+    es_visita_automatica,
+)
+from .forms import (
+    ActualizarReporteMascotaForm,
+    ContactoForm,
+    EventoQRForm,
+    ExtravioForm,
+    FichaMedicaForm,
+    GenerarPlacasQRForm,
+    MascotaActualizarForm,
+    MascotaForm,
+    PropietarioForm,
+    ReporteMascotaEncontradaForm,
+    VacunaFormSet,
+)
+from .models import EventoQR, Mascota, PlacaQR, Producto, Propietario, ReporteMascotaEncontrada
 
 
 def url_publica(request, ruta):
@@ -39,10 +60,113 @@ def servicios(request):
 
 def contacto(request):
     if request.method == "POST":
-        messages.success(request, "Mensaje recibido correctamente.")
-        return redirect("contacto")
+        form = ContactoForm(request.POST)
+        if form.is_valid():
+            mensaje = form.save()
+            avisar_contacto(mensaje)
+            messages.success(
+                request,
+                "Recibimos tu mensaje. Te respondemos al correo que escribiste.",
+            )
+            return redirect("contacto")
+    else:
+        form = ContactoForm()
 
-    return render(request, "empresa/contacto.html")
+    return render(request, "empresa/contacto.html", {"form": form})
+
+
+def consejos(request):
+    return render(request, "empresa/consejos.html")
+
+
+def manual(request):
+    return render(request, "empresa/manual.html")
+
+
+def proyecto(request):
+    return render(request, "empresa/proyecto.html")
+
+
+def tienda(request):
+    productos = Producto.objects.filter(activo=True)
+    datos = [
+        {
+            "id": producto.id,
+            "nombre": producto.nombre,
+            "precio": str(producto.precio),
+        }
+        for producto in productos
+    ]
+    return render(
+        request,
+        "empresa/tienda.html",
+        {
+            "productos": productos,
+            "productos_json": datos,
+            "whatsapp_equipo": settings.WHATSAPP_EQUIPO,
+        },
+    )
+
+
+@login_required
+def ficha_medica(request, mascota_id):
+    mascota = get_object_or_404(Mascota, id=mascota_id)
+
+    if request.method == "POST":
+        form = FichaMedicaForm(request.POST, instance=mascota)
+        vacunas = VacunaFormSet(request.POST, instance=mascota, prefix="vacunas")
+        if form.is_valid() and vacunas.is_valid():
+            form.save()
+            vacunas.save()
+            messages.success(request, f"Se guardó la ficha médica de {mascota.nombre}.")
+            return redirect("ficha_medica", mascota_id=mascota.id)
+        messages.error(request, "Revisa los campos marcados en rojo.")
+    else:
+        form = FichaMedicaForm(instance=mascota)
+        vacunas = VacunaFormSet(instance=mascota, prefix="vacunas")
+
+    return render(
+        request,
+        "empresa/ficha_medica.html",
+        {"mascota": mascota, "form": form, "vacunas": vacunas},
+    )
+
+
+@login_required
+def estado_extravio(request, mascota_id):
+    """Activa o desactiva el modo extraviada de una mascota."""
+    mascota = get_object_or_404(Mascota, id=mascota_id)
+
+    if request.method == "POST":
+        accion = request.POST.get("accion")
+        if accion == "encontrada":
+            mascota.extraviada = False
+            mascota.extraviada_desde = None
+            mascota.mensaje_extravio = ""
+            mascota.save(update_fields=["extraviada", "extraviada_desde", "mensaje_extravio"])
+            messages.success(request, f"¡Qué gusto! {mascota.nombre} ya no aparece como extraviada.")
+            return redirect("estado_extravio", mascota_id=mascota.id)
+
+        form = ExtravioForm(request.POST, instance=mascota)
+        if accion == "perdida" and form.is_valid():
+            mascota = form.save(commit=False)
+            if not mascota.extraviada:
+                mascota.extraviada_desde = timezone.now()
+            mascota.extraviada = True
+            mascota.save()
+            messages.success(
+                request,
+                f"{mascota.nombre} aparece como extraviada. Su perfil público ya muestra el aviso.",
+            )
+            return redirect("estado_extravio", mascota_id=mascota.id)
+    else:
+        form = ExtravioForm(instance=mascota)
+
+    return render(
+        request,
+        "empresa/estado_extravio.html",
+        {"mascota": mascota, "form": form},
+    )
 
 
 @login_required
@@ -114,6 +238,8 @@ def registrar_mascota(request):
                         propietario.mostrar_contacto_publico = propietario_form.cleaned_data[
                             "mostrar_contacto_publico"
                         ]
+                    if "recibir_avisos" in propietario_form.cleaned_data:
+                        propietario.recibir_avisos = propietario_form.cleaned_data["recibir_avisos"]
 
                     propietario.save()
                 else:
@@ -211,11 +337,13 @@ def registrar_evento_qr(request, id):
             status=400,
         )
 
-    if not latitud or not longitud:
+    punto = coordenadas(latitud, longitud)
+    if not punto:
         return JsonResponse(
-            {"error": "No se proporcionaron coordenadas."},
+            {"error": "No se proporcionaron coordenadas válidas."},
             status=400,
         )
+    latitud, longitud = punto
 
     EventoQR.objects.create(
         mascota=mascota,
@@ -223,6 +351,7 @@ def registrar_evento_qr(request, id):
         latitud=latitud,
         longitud=longitud,
     )
+    avisar_escaneo(request, mascota, latitud, longitud)
 
     qr_url = generar_qr_mascota(request, mascota)
     return render(
@@ -233,6 +362,7 @@ def registrar_evento_qr(request, id):
             "qr_url": qr_url,
             "latitud": latitud,
             "longitud": longitud,
+            "whatsapp": contacto_whatsapp(mascota, latitud, longitud),
         },
     )
 
@@ -247,14 +377,13 @@ def guardar_ubicacion(request, mascota_id):
     except json.JSONDecodeError:
         return JsonResponse({"error": "JSON inválido."}, status=400)
 
-    latitud = datos.get("latitud")
-    longitud = datos.get("longitud")
-
-    if not latitud or not longitud:
+    punto = coordenadas(datos.get("latitud"), datos.get("longitud"))
+    if not punto:
         return JsonResponse(
-            {"error": "Latitud y longitud son obligatorias."},
+            {"error": "Latitud y longitud son obligatorias y deben ser válidas."},
             status=400,
         )
+    latitud, longitud = punto
 
     evento = None
     if mascota.propietario:
@@ -264,6 +393,7 @@ def guardar_ubicacion(request, mascota_id):
             latitud=latitud,
             longitud=longitud,
         )
+    avisar_escaneo(request, mascota, latitud, longitud)
 
     return JsonResponse(
         {
@@ -276,8 +406,29 @@ def guardar_ubicacion(request, mascota_id):
 
 def detalles_mascota(request, mascota_id):
     mascota = get_object_or_404(Mascota, id=mascota_id)
-    latitud = request.GET.get("lat")
-    longitud = request.GET.get("lon")
+    latitud = longitud = None
+    punto = coordenadas(request.GET.get("lat"), request.GET.get("lon"))
+    if punto:
+        latitud, longitud = punto
+
+    # Quien escanea la placa y acepta compartir su ubicación vuelve a esta
+    # página con ?lat=&lon=. Se guarda como evento (sin repetirlo si recarga)
+    # y se avisa al dueño y al equipo.
+    es_visitante = not request.user.is_authenticated and not es_visita_automatica(request)
+    if punto and es_visitante and mascota.propietario:
+        hace_poco = timezone.now() - timedelta(minutes=5)
+        ya_registrado = EventoQR.objects.filter(
+            mascota=mascota, latitud=latitud, longitud=longitud, fecha_hora__gte=hace_poco
+        ).exists()
+        if not ya_registrado:
+            EventoQR.objects.create(
+                mascota=mascota,
+                propietario=mascota.propietario,
+                latitud=latitud,
+                longitud=longitud,
+            )
+    avisar_escaneo(request, mascota, latitud, longitud)
+
     qr_url = generar_qr_mascota(request, mascota)
 
     context = {
@@ -285,6 +436,7 @@ def detalles_mascota(request, mascota_id):
         "qr_url": qr_url,
         "latitud": latitud,
         "longitud": longitud,
+        "whatsapp": contacto_whatsapp(mascota, latitud, longitud),
     }
     return render(request, "empresa/detalles_mascota.html", context)
 
@@ -557,6 +709,7 @@ def reportar_mascota_encontrada(request, mascota_id):
             reporte = form.save(commit=False)
             reporte.mascota = mascota
             reporte.save()
+            avisar_reporte(request, reporte)
 
             messages.success(
                 request,
@@ -569,6 +722,11 @@ def reportar_mascota_encontrada(request, mascota_id):
                 {
                     "mascota": mascota,
                     "reporte": reporte,
+                    "whatsapp": contacto_whatsapp(
+                        mascota,
+                        reporte.latitud if reporte.tiene_ubicacion() else None,
+                        reporte.longitud if reporte.tiene_ubicacion() else None,
+                    ),
                 }
             )
     else:

@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Tienda · Mascota Contigo{% endblock %}
+{% block description %}Placas QR y collares para perros y gatos. Arma tu pedido y envíalo por WhatsApp.{% endblock %}
+
+{% block content %}
+<header class="pagina-cabecera">
+    <div class="container">
+        <h1>Tienda</h1>
+        <p class="bajada">Mascota Contigo es un proyecto sin fines de lucro: los precios son cuotas de recuperación que cubren el material y el grabado. Cada placa incluye el registro de tu mascota y su perfil. Arma tu pedido aquí y mándalo por WhatsApp; ahí confirmamos la entrega y la forma de pago.</p>
+    </div>
+</header>
+
+<div class="container pb-5">
+    <div class="row g-4 g-lg-5">
+        <div class="col-lg-8">
+            {% if productos %}
+            <div class="productos">
+                {% for producto in productos %}
+                <article class="producto" data-id="{{ producto.id }}">
+                    {% include "empresa/_producto_svg.html" with forma=producto.forma %}
+                    <div class="producto-cuerpo">
+                        <p class="producto-especie">{% if producto.especie == "Todas" %}Perros y gatos{% elif producto.especie == "Perro" %}Para perro{% else %}Para gato{% endif %}</p>
+                        <h2 class="h5">{{ producto.nombre }}</h2>
+                        <p class="producto-desc">{{ producto.descripcion }}</p>
+                        <div class="d-flex align-items-center justify-content-between gap-2 mt-auto">
+                            <span class="precio">${{ producto.precio|floatformat:2 }}</span>
+                            <button type="button" class="btn btn-primary btn-sm text-nowrap" data-agregar="{{ producto.id }}">Agregar</button>
+                        </div>
+                        <p class="en-pedido" data-en-pedido="{{ producto.id }}" hidden></p>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+                <div class="alert alert-info">Por ahora no hay productos en la tienda. Escríbenos por WhatsApp y te decimos qué tenemos.</div>
+            {% endif %}
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="pedido" id="pedido" aria-live="polite">
+                <h2 class="h4">Tu pedido</h2>
+                <p class="text-muted mb-0" id="pedido-vacio">Todavía no agregas nada. Elige una placa o un collar.</p>
+                <ul class="pedido-lista" id="pedido-lista"></ul>
+                <div id="pedido-datos" hidden>
+                    <p class="pedido-total"><span>Total</span><strong id="pedido-total">$0.00</strong></p>
+                    <form id="pedido-form" data-validar>
+                        <div class="mb-2">
+                            <label class="form-label small" for="pedido-mascota">Nombre de tu mascota <span class="text-muted">(opcional)</span></label>
+                            <input class="form-control form-control-sm" id="pedido-mascota" maxlength="50" pattern="[A-Za-zÁÉÍÓÚÜáéíóúüÑñ0-9][A-Za-zÁÉÍÓÚÜáéíóúüÑñ0-9 .'\-]*" data-patron-mensaje="Usa letras, números, espacios o guiones.">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small" for="pedido-lugar">Colonia y municipio para la entrega <span class="text-muted">(opcional)</span></label>
+                            <input class="form-control form-control-sm" id="pedido-lugar" maxlength="120">
+                        </div>
+                        <button type="submit" class="btn btn-whatsapp w-100">Enviar pedido por WhatsApp</button>
+                    </form>
+                    <p class="small text-muted mt-2 mb-0">Se abre WhatsApp con tu pedido ya escrito. No se cobra nada aquí.</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<a href="#pedido" class="barra-pedido" id="barra-pedido" hidden>Ver pedido <span id="barra-cantidad"></span></a>
+
+{{ productos_json|json_script:"productos-datos" }}
+<script>
+(function () {
+    var productos = JSON.parse(document.getElementById("productos-datos").textContent);
+    var porId = {};
+    productos.forEach(function (p) { porId[p.id] = p; });
+    var numero = "{{ whatsapp_equipo|escapejs }}";
+    var dinero = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
+    var CLAVE = "mascotacontigo-pedido";
+
+    var carrito = {};
+    try {
+        carrito = JSON.parse(window.localStorage.getItem(CLAVE) || "{}") || {};
+    } catch (e) { carrito = {}; }
+    // Quita productos que ya no están en la tienda.
+    Object.keys(carrito).forEach(function (id) {
+        if (!porId[id] || !(carrito[id] > 0)) delete carrito[id];
+    });
+
+    var lista = document.getElementById("pedido-lista");
+    var vacio = document.getElementById("pedido-vacio");
+    var datos = document.getElementById("pedido-datos");
+    var total = document.getElementById("pedido-total");
+    var barra = document.getElementById("barra-pedido");
+    var barraCantidad = document.getElementById("barra-cantidad");
+
+    function guardar() {
+        try { window.localStorage.setItem(CLAVE, JSON.stringify(carrito)); } catch (e) {}
+    }
+
+    function sumar() {
+        var piezas = 0, importe = 0;
+        Object.keys(carrito).forEach(function (id) {
+            piezas += carrito[id];
+            importe += carrito[id] * parseFloat(porId[id].precio);
+        });
+        return { piezas: piezas, importe: importe };
+    }
+
+    function pintar() {
+        lista.innerHTML = "";
+        Object.keys(carrito).forEach(function (id) {
+            var p = porId[id];
+            var li = document.createElement("li");
+            var nombre = document.createElement("span");
+            nombre.className = "pedido-nombre";
+            nombre.textContent = p.nombre;
+            var controles = document.createElement("span");
+            controles.className = "pedido-controles";
+            var menos = document.createElement("button");
+            menos.type = "button";
+            menos.className = "btn btn-sm btn-outline-secondary";
+            menos.textContent = "−";
+            menos.setAttribute("aria-label", "Quitar una: " + p.nombre);
+            menos.addEventListener("click", function () { cambiar(id, -1); });
+            var cantidad = document.createElement("span");
+            cantidad.className = "pedido-cantidad";
+            cantidad.textContent = carrito[id];
+            var mas = document.createElement("button");
+            mas.type = "button";
+            mas.className = "btn btn-sm btn-outline-secondary";
+            mas.textContent = "+";
+            mas.setAttribute("aria-label", "Agregar una: " + p.nombre);
+            mas.addEventListener("click", function () { cambiar(id, 1); });
+            var importe = document.createElement("span");
+            importe.className = "pedido-importe";
+            importe.textContent = dinero.format(carrito[id] * parseFloat(p.precio));
+            controles.append(menos, cantidad, mas);
+            li.append(nombre, controles, importe);
+            lista.appendChild(li);
+        });
+        var s = sumar();
+        vacio.hidden = s.piezas > 0;
+        datos.hidden = s.piezas === 0;
+        total.textContent = dinero.format(s.importe);
+        barra.hidden = s.piezas === 0;
+        barraCantidad.textContent = "(" + s.piezas + ") " + dinero.format(s.importe);
+        document.querySelectorAll("[data-agregar]").forEach(function (boton) {
+            var n = carrito[boton.dataset.agregar] || 0;
+            boton.textContent = n ? "Agregar otra" : "Agregar";
+        });
+        document.querySelectorAll("[data-en-pedido]").forEach(function (nota) {
+            var n = carrito[nota.dataset.enPedido] || 0;
+            nota.hidden = !n;
+            nota.textContent = n === 1 ? "1 en tu pedido" : n + " en tu pedido";
+        });
+    }
+
+    function cambiar(id, delta) {
+        var nuevo = (carrito[id] || 0) + delta;
+        if (nuevo <= 0) delete carrito[id];
+        else carrito[id] = Math.min(nuevo, 20);
+        guardar();
+        pintar();
+    }
+
+    document.querySelectorAll("[data-agregar]").forEach(function (boton) {
+        boton.addEventListener("click", function () { cambiar(boton.dataset.agregar, 1); });
+    });
+
+    document.getElementById("pedido-form").addEventListener("submit", function (evento) {
+        evento.preventDefault();
+        var form = evento.target;
+        if (!form.checkValidity()) return;
+        var s = sumar();
+        if (!s.piezas) return;
+        var lineas = ["Hola, quiero hacer este pedido en Mascota Contigo:"];
+        Object.keys(carrito).forEach(function (id) {
+            var p = porId[id];
+            lineas.push("- " + carrito[id] + " × " + p.nombre + " (" + dinero.format(carrito[id] * parseFloat(p.precio)) + ")");
+        });
+        lineas.push("Total: " + dinero.format(s.importe));
+        var mascota = document.getElementById("pedido-mascota").value.trim();
+        var lugar = document.getElementById("pedido-lugar").value.trim();
+        if (mascota) lineas.push("Mi mascota se llama " + mascota + ".");
+        if (lugar) lineas.push("Entrega en: " + lugar + ".");
+        window.open("https://wa.me/" + numero + "?text=" + encodeURIComponent(lineas.join("\n")), "_blank", "noopener");
+    });
+
+    pintar();
+})();
+</script>
+{% endblock %}

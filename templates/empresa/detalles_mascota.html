@@ -1,11 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}Detalles de {{ mascota.nombre }}{% endblock %}
+{% block title %}{% if mascota.extraviada %}Se busca a {{ mascota.nombre }}{% else %}{{ mascota.nombre|default:"Mascota" }}{% endif %} · Mascota Contigo{% endblock %}
 
 {% block extra_head %}
 <style>
     .card-header {
-        background: linear-gradient(90deg, rgba(33,150,243,1) 0%, rgba(30,130,230,1) 100%);
+        background: var(--pino);
+    }
+
+    .card-header.perdida {
+        background: var(--alerta);
     }
 
     .spinner {
@@ -62,19 +66,43 @@
 {% block content %}
 <div class="container mt-4">
     <div class="card shadow">
-        <div class="card-header text-center text-white">
+        <div class="card-header text-center text-white{% if mascota.extraviada %} perdida{% endif %}">
             <h1 class="h3 mb-0">
-                Detalles de {{ mascota.nombre|default:"mascota" }}
+                {% if mascota.extraviada %}¡Se busca a {{ mascota.nombre|default:"esta mascota" }}!{% else %}{{ mascota.nombre|default:"Mascota" }}{% endif %}
             </h1>
         </div>
 
         <div class="card-body">
 
             {% if user.is_authenticated %}
-                <div class="text-end mb-3">
+                <div class="d-flex flex-wrap justify-content-end gap-2 mb-3">
                     <a href="{% url 'editar_mascota' mascota.id %}" class="btn btn-warning">
                         Modificar datos / subir foto
                     </a>
+                    <a href="{% url 'ficha_medica' mascota.id %}" class="btn btn-outline-primary">Ficha médica</a>
+                    <a href="{% url 'estado_extravio' mascota.id %}" class="btn btn-outline-danger">
+                        {% if mascota.extraviada %}Quitar aviso de extraviada{% else %}Marcar como extraviada{% endif %}
+                    </a>
+                </div>
+            {% endif %}
+
+            {% if mascota.extraviada %}
+                <div class="aviso-extraviada mb-4" role="alert">
+                    <p class="fw-bold fs-5 mb-1">Su familia la está buscando{% if mascota.extraviada_desde %} desde el {{ mascota.extraviada_desde|date:"j \d\e F"|lower }}{% endif %}.</p>
+                    {% if mascota.mensaje_extravio %}<p class="mb-3">{{ mascota.mensaje_extravio|linebreaksbr }}</p>{% endif %}
+                    <p class="mb-3">Si la ves, avisa por WhatsApp: con eso basta para ayudarla a volver.</p>
+                    {% if whatsapp.url %}
+                        <a href="{{ whatsapp.url }}" class="btn btn-whatsapp btn-lg w-100" target="_blank" rel="noopener">
+                            {% if whatsapp.destino == "dueno" %}Avisar a su familia por WhatsApp{% else %}Avisar al equipo por WhatsApp{% endif %}
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+
+            {% if mascota.foto %}
+                <div class="text-center mb-4">
+                    <img src="{{ mascota.foto.url }}" alt="Foto de {{ mascota.nombre }}" class="img-fluid rounded shadow" style="max-width: 300px;">
                 </div>
             {% endif %}
 
@@ -102,10 +130,6 @@
                 </li>
 
                 <li class="list-group-item">
-                    <strong>Estado de salud:</strong> {{ mascota.estado_salud|default:"-" }}
-                </li>
-
-                <li class="list-group-item">
                     <strong>Señas particulares:</strong> {{ mascota.senas_particulares|default:"-" }}
                 </li>
 
@@ -120,60 +144,86 @@
                 {% endif %}
             </ul>
 
-            <h2 class="h5">Información de contacto</h2>
+            {% if mascota.tiene_ficha_medica %}
+                <h2 class="h5">Ficha médica</h2>
+                <ul class="list-group mb-4 ficha-medica">
+                    {% if mascota.alergias %}
+                        <li class="list-group-item list-group-item-warning"><strong>Alergias:</strong> {{ mascota.alergias|linebreaksbr }}</li>
+                    {% endif %}
+                    {% if mascota.medicamentos %}
+                        <li class="list-group-item list-group-item-warning"><strong>Medicamentos:</strong> {{ mascota.medicamentos|linebreaksbr }}</li>
+                    {% endif %}
+                    {% if mascota.estado_salud %}
+                        <li class="list-group-item"><strong>Condiciones de salud:</strong> {{ mascota.estado_salud|linebreaksbr }}</li>
+                    {% endif %}
+                    {% if mascota.esterilizada %}
+                        <li class="list-group-item"><strong>Esterilizada:</strong> {{ mascota.esterilizada }}</li>
+                    {% endif %}
+                    {% with vacunas=mascota.vacunas.all %}
+                        {% if vacunas %}
+                            <li class="list-group-item">
+                                <strong>Vacunas:</strong>
+                                <ul class="mb-0 mt-1">
+                                    {% for vacuna in vacunas %}
+                                        <li>{{ vacuna.nombre }}, aplicada el {{ vacuna.fecha_aplicacion|date:"d/m/Y" }}{% if vacuna.proxima_dosis %}; próxima dosis: {{ vacuna.proxima_dosis|date:"d/m/Y" }}{% endif %}</li>
+                                    {% endfor %}
+                                </ul>
+                            </li>
+                        {% endif %}
+                    {% endwith %}
+                    {% if mascota.veterinario_nombre %}
+                        <li class="list-group-item">
+                            <strong>Veterinario:</strong> {{ mascota.veterinario_nombre }}
+                            {% if mascota.veterinario_telefono %}, <a href="tel:{{ mascota.veterinario_telefono }}">{{ mascota.veterinario_telefono }}</a>{% endif %}
+                        </li>
+                    {% endif %}
+                </ul>
+            {% endif %}
 
-            {% if mascota.propietario %}
+            <h2 class="h5">¿Encontraste a {{ mascota.nombre|default:"esta mascota" }}?</h2>
 
-                {% if mascota.propietario.mostrar_contacto_publico %}
-                    <div class="list-group mb-4">
-                        <div class="list-group-item">
-                            <strong>Nombre:</strong> {{ mascota.propietario.nombre }}
-                        </div>
-
-                        <div class="list-group-item">
-                            <strong>Correo:</strong> {{ mascota.propietario.email }}
-                        </div>
-
-                        <div class="list-group-item">
-                            <strong>Teléfono:</strong> {{ mascota.propietario.telefono }}
-                        </div>
-                    </div>
-                {% else %}
-                    <div class="alert alert-info mb-4">
-                        <h5 class="mb-2">Datos protegidos por privacidad</h5>
-
-                        <p>
-                            El propietario decidió no mostrar públicamente sus datos personales.
-                            Para reportar esta mascota, comunícate con la asociación civil encargada.
-                        </p>
-
-                        <hr>
-
-                        <p class="mb-1">
-                            <strong>Asociación Civil:</strong> Protección y Rescate Animal
-                        </p>
-
-                        <p class="mb-1">
-                            <strong>Teléfono:</strong> 55 0000 0000
-                        </p>
-
-                        <p class="mb-1">
-                            <strong>Correo:</strong> contacto@rescateanimal.org
-                        </p>
-                    </div>
+            <div class="contacto-hallazgo mb-4">
+                {% if whatsapp.url %}
+                    <a href="{{ whatsapp.url }}" class="btn btn-whatsapp btn-lg w-100 mb-2" target="_blank" rel="noopener">
+                        {% if whatsapp.destino == "dueno" %}Escribir a su familia por WhatsApp{% else %}Escribir al equipo de Mascota Contigo por WhatsApp{% endif %}
+                    </a>
+                    <p class="small text-muted mb-3">
+                        {% if latitud and longitud %}
+                            El mensaje ya incluye tu ubicación.
+                        {% else %}
+                            Si compartes tu ubicación abajo, se agrega al mensaje.
+                        {% endif %}
+                    </p>
                 {% endif %}
 
+                <a href="{% url 'reportar_mascota_encontrada' mascota.id %}" class="btn btn-outline-success w-100">
+                    Enviar un reporte sin WhatsApp
+                </a>
+            </div>
+
+            {% if mascota.propietario and mascota.propietario.mostrar_contacto_publico %}
+                <h2 class="h5">Información de contacto</h2>
+                <div class="list-group mb-4">
+                    <div class="list-group-item">
+                        <strong>Nombre:</strong> {{ mascota.propietario.nombre }}
+                    </div>
+                    <div class="list-group-item">
+                        <strong>Correo:</strong> {{ mascota.propietario.email }}
+                    </div>
+                    <div class="list-group-item">
+                        <strong>Teléfono:</strong> {{ mascota.propietario.telefono }}
+                    </div>
+                </div>
+            {% elif mascota.propietario %}
+                <div class="alert alert-info mb-4">
+                    Su familia prefirió no mostrar sus datos. El equipo de Mascota Contigo
+                    recibe tu mensaje y les avisa de inmediato.
+                </div>
             {% else %}
                 <p class="text-danger">
                     No se ha registrado un propietario.
                 </p>
             {% endif %}
-
-            <div class="text-center mb-4">
-                <a href="{% url 'reportar_mascota_encontrada' mascota.id %}" class="btn btn-success">
-                Encontré esta mascota
-                </a>
-            </div>
 
             <h2 class="h5 mb-3">Código QR</h2>
 
@@ -187,19 +237,7 @@
                 {% endif %}
             </div>
 
-            <h2 class="h5 mb-3">Foto de la mascota</h2>
-
-            {% if mascota.foto %}
-                <div class="text-center mb-4">
-                    <img src="{{ mascota.foto.url }}" alt="Foto de {{ mascota.nombre }}" class="img-fluid rounded shadow" style="max-width: 300px;">
-                </div>
-            {% else %}
-                <p class="text-center text-muted">
-                    No hay foto disponible.
-                </p>
-            {% endif %}
-
-            <h2 class="h5 mb-3">Ubicación del usuario</h2>
+            <h2 class="h5 mb-3">Tu ubicación</h2>
 
             {% if latitud and longitud %}
                 <div class="alert alert-success">
@@ -221,11 +259,12 @@
                 </div>
             {% else %}
                 <p class="text-muted">
-                    No se proporcionó la ubicación del dispositivo.
+                    Compartir tu ubicación es opcional. Solo se usa para avisar a su familia
+                    dónde está {{ mascota.nombre|default:"la mascota" }}.
                 </p>
 
                 <button id="btn-actualizar" class="btn btn-primary" onclick="obtenerUbicacion()">
-                    Actualizar ubicación
+                    Compartir mi ubicación
                     <span id="loading-spinner" class="spinner-border spinner-border-sm" role="status"></span>
                 </button>
 

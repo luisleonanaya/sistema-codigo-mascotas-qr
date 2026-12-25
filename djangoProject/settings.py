@@ -97,6 +97,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "empresa.context_processors.sitio",
             ],
         },
     },
@@ -220,6 +221,30 @@ if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "no-responder@localhost")
+EMAIL_TIMEOUT = 10
+
+# --------------------------------------------------------------------------
+# Datos públicos del servicio y avisos
+# --------------------------------------------------------------------------
+# WhatsApp del equipo: solo dígitos con lada de país (52 para México).
+# El valor por defecto es ficticio; el real se define en Heroku.
+WHATSAPP_EQUIPO = "".join(c for c in os.getenv("WHATSAPP_EQUIPO", "525500000000") if c.isdigit())
+PRECIO_PLACA = os.getenv("PRECIO_PLACA", "$150 MXN")
+
+# Correos del equipo que reciben cada aviso, separados por comas.
+ALERTAS_EMAIL = env_list("ALERTAS_EMAIL")
+
+# Bot de Telegram para avisar al equipo (opcional).
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
+
+# Minutos mínimos entre dos avisos del mismo tipo para la misma mascota,
+# para no llenar el correo si alguien recarga la página.
+AVISOS_MINUTOS_ENTRE_ESCANEOS = int(os.getenv("AVISOS_MINUTOS_ENTRE_ESCANEOS", "30"))
+
+# Los avisos se mandan en un hilo aparte para no hacer esperar a quien
+# escanea. Las pruebas lo desactivan para poder revisarlos.
+AVISOS_EN_SEGUNDO_PLANO = env_bool("AVISOS_EN_SEGUNDO_PLANO", True)
 
 # --------------------------------------------------------------------------
 # Endurecimiento para producción

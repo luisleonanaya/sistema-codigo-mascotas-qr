@@ -22,8 +22,14 @@ El sistema incorpora opciones de privacidad para que el propietario decida si de
 - Liberación automática de placas QR al eliminar una mascota.
 - Perfil público de mascota accesible mediante QR.
 - Control de privacidad de datos del propietario.
-- Contacto alternativo mediante asociación civil.
-- Validación de formularios.
+- Contacto alternativo por WhatsApp del equipo cuando el dueño oculta sus datos.
+- Botón de WhatsApp en el perfil público con el mensaje y la ubicación ya escritos.
+- Avisos por correo y Telegram cuando escanean la placa o reportan a la mascota.
+- Modo extraviada: aviso en rojo en el perfil y avisos urgentes.
+- Ficha médica con alergias, medicamentos, vacunas y veterinario.
+- Tienda con carrito que arma el pedido por WhatsApp (productos editables en el admin de Django).
+- Páginas públicas de consejos de cuidado, manual de usuario y contacto.
+- Validación de formularios en el servidor y en el navegador, con mensajes en español.
 - Reutilización de propietarios existentes para evitar duplicados.
 - Reporte público de mascota encontrada.
 - Registro de ubicación aproximada bajo consentimiento del usuario.
@@ -77,8 +83,9 @@ La rama principal se está preparando para producción: la configuración se lee
 - La geolocalización es aproximada y depende del navegador, dispositivo, señal GPS, red WiFi o datos móviles.
 - Para pruebas remotas se recomienda utilizar un túnel HTTPS temporal como ngrok.
 - La autenticación está orientada al panel administrativo y gestión interna.
-- No incluye notificaciones automáticas por correo, SMS o WhatsApp.
-- No incluye integración real con una asociación civil externa.
+- Los avisos automáticos llegan por correo y Telegram; por WhatsApp solo se abren mensajes que envía la persona (no hay API de WhatsApp Business).
+- La tienda no cobra en línea: el pedido se confirma y se paga por WhatsApp.
+- Los dueños no tienen cuenta: el modo extraviada y la ficha médica los captura el equipo.
 - No incluye aplicación móvil nativa.
 - No incluye reconocimiento visual de mascotas mediante inteligencia artificial.
 
@@ -142,6 +149,11 @@ GitHub Actions corre las mismas pruebas contra PostgreSQL 16 en cada *pull reque
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Token de API de R2 con permiso de lectura y escritura sobre ese bucket. |
 | `DJANGO_SERVE_MEDIA` | Sirve `/media/` desde Django cuando las fotos están en disco local (desarrollo). |
 | `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Correo SMTP opcional. Sin ellas, los correos salen por consola. |
+| `WHATSAPP_EQUIPO` | WhatsApp del equipo con lada de país (ej. `5215512345678` o `525512345678`). Lo usan los botones de "Pide tu placa" y los mensajes cuando el dueño oculta su número. |
+| `PRECIO_PLACA` | Precio que muestra la página de inicio (ej. `$150 MXN`). |
+| `ALERTAS_EMAIL` | Correos del equipo que reciben cada aviso, separados por comas. |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Bot de Telegram que avisa al grupo del equipo (opcional). |
+| `AVISOS_MINUTOS_ENTRE_ESCANEOS` | Minutos mínimos entre dos avisos iguales de la misma mascota (30 por defecto). |
 
 Las claves nunca se guardan en el repositorio.
 
@@ -165,5 +177,17 @@ Las fotos no pueden quedarse en el disco de Heroku, que se borra en cada reinici
 3. Definir en Heroku `R2_BUCKET`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` y `R2_SECRET_ACCESS_KEY`.
 
 El bucket sigue privado: cada foto se muestra con un enlace firmado que caduca en una hora. Antes de guardarla, el sistema reorienta la foto, la reduce a 1600 px de lado, la convierte a JPEG, le quita los metadatos (incluida la ubicación GPS que guardan muchos celulares) y le asigna un nombre aleatorio.
+
+### Avisos
+
+Cuando alguien abre el perfil de una mascota desde su placa, comparte su ubicación o envía un reporte de "Encontré esta mascota":
+
+- el dueño recibe un correo, si aceptó recibir avisos al registrarse;
+- los correos de `ALERTAS_EMAIL` reciben el mismo aviso, con el enlace al reporte en el sistema;
+- si hay bot de Telegram configurado, el grupo del equipo recibe el aviso al momento.
+
+Los avisos no se mandan por visitas de administradores con sesión iniciada, ni por las vistas previas de enlaces (WhatsApp, Facebook, buscadores). Para no saturar el correo, se manda como máximo un aviso de cada tipo por mascota cada 30 minutos. Quien encuentra a la mascota también tiene un botón de WhatsApp con el mensaje ya escrito, dirigido al dueño o, si este ocultó su número, al equipo.
+
+Para el bot de Telegram: crear un bot con @BotFather (da el token), agregarlo al grupo del equipo, mandar un mensaje en el grupo y abrir `https://api.telegram.org/bot<TOKEN>/getUpdates` para leer el `chat.id` del grupo.
 
 El `Procfile` aplica las migraciones en cada despliegue. Cuando el dominio propio esté listo, se agrega con `heroku domains:add`, se actualizan `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` y `SITE_URL`, y solo entonces se imprimen las placas definitivas.
