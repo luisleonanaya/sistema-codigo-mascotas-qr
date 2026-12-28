@@ -67,7 +67,15 @@ def despertar():
 # --------------------------------------------------------------------------
 # Proveedores
 # --------------------------------------------------------------------------
+class SinConfigurar(Exception):
+    """Al servidor le falta la cuenta de correo."""
+
+
 def _enviar_correo(asunto, cuerpo, direccion):
+    # Sin cuenta, Django escribiría el correo en el registro del servidor y lo
+    # daría por enviado. Mejor que espere en la cola y el panel lo diga.
+    if not settings.DEBUG and settings.EMAIL_BACKEND.endswith("console.EmailBackend"):
+        raise SinConfigurar
     send_mail(asunto, cuerpo, settings.DEFAULT_FROM_EMAIL, [direccion])
 
 
@@ -106,6 +114,8 @@ def _clasificar(canal, error):
     codigo = getattr(error, "smtp_code", None) or getattr(error, "code", None) or 0
 
     if canal == "correo":
+        if isinstance(error, SinConfigurar):
+            return True, "Falta configurar la cuenta de correo en el servidor.", 300
         if isinstance(error, smtplib.SMTPAuthenticationError):
             return True, "El correo rechazó la cuenta o la contraseña.", 300
         if isinstance(error, smtplib.SMTPRecipientsRefused):

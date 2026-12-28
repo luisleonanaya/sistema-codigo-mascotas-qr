@@ -110,6 +110,32 @@ def test_si_el_correo_falla_el_aviso_espera_y_sale_despues(client, mascota, equi
 # Reintentos
 # --------------------------------------------------------------------------
 @pytest.mark.django_db
+def test_sin_cuenta_de_correo_el_aviso_espera_y_no_se_da_por_enviado(client, mascota, settings, capsys):
+    real = settings.EMAIL_BACKEND
+    settings.EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    reportar(client, mascota)
+    aviso = Aviso.objects.get()
+    assert aviso.estado == "pendiente" and aviso.intentos == 0
+    assert aviso.error == "Falta configurar la cuenta de correo en el servidor."
+    assert "5587654321" not in capsys.readouterr().out  # el teléfono no queda en el registro
+
+    # Al configurar la cuenta sale lo que estaba esperando.
+    settings.EMAIL_BACKEND = real
+    cola.quitar_pausas()
+    assert cola.enviar_pendientes("correo") == 1
+    assert mail.outbox[0].to == ["ana@example.com"]
+
+
+@pytest.mark.django_db
+def test_en_desarrollo_el_correo_sale_por_consola(client, mascota, settings, capsys):
+    settings.DEBUG = True
+    settings.EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    reportar(client, mascota)
+    assert Aviso.objects.get().estado == "enviado"
+    assert "ana@example.com" in capsys.readouterr().out
+
+
+@pytest.mark.django_db
 def test_un_canal_caido_descansa_y_la_pausa_crece():
     for _ in range(3):
         correo_suelto()

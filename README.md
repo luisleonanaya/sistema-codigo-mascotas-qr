@@ -148,7 +148,7 @@ GitHub Actions corre las mismas pruebas contra PostgreSQL 16 en cada *pull reque
 | `R2_ACCOUNT_ID` | ID de la cuenta de Cloudflare (forma el endpoint de R2). |
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Token de API de R2 con permiso de lectura y escritura sobre ese bucket. |
 | `DJANGO_SERVE_MEDIA` | Sirve `/media/` desde Django cuando las fotos están en disco local (desarrollo). |
-| `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Correo SMTP opcional. Sin ellas, los correos salen por consola. |
+| `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Cuenta que manda los avisos por correo. Si faltan, los avisos esperan hasta 48 horas en la cola y el panel lo dice; en desarrollo salen por consola. |
 | `WHATSAPP_EQUIPO` | WhatsApp del equipo con lada de país (ej. `5215512345678` o `525512345678`). Lo usan los botones de "Pide tu placa" y los mensajes cuando el dueño oculta su número. |
 | `PRECIO_PLACA` | Precio que muestra la página de inicio (ej. `$150 MXN`). |
 | `ALERTAS_EMAIL` | Correos del equipo que reciben cada aviso, separados por comas. |

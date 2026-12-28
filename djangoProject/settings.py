@@ -209,7 +209,8 @@ LOGIN_REDIRECT_URL = "/admin-panel/"
 LOGOUT_REDIRECT_URL = "/"
 
 # --------------------------------------------------------------------------
-# Correo (opcional). Sin EMAIL_HOST_USER se usa la consola.
+# Correo. Sin EMAIL_HOST_USER, en desarrollo se escribe en la consola; en
+# producción los avisos esperan en la cola y el panel dice qué falta.
 # --------------------------------------------------------------------------
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
