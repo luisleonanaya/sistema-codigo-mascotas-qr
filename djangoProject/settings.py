@@ -244,8 +244,9 @@ TELEGRAM_CHAT_DIFUSION = os.getenv("TELEGRAM_CHAT_DIFUSION", "")
 # para no llenar el correo si alguien recarga la página.
 AVISOS_MINUTOS_ENTRE_ESCANEOS = int(os.getenv("AVISOS_MINUTOS_ENTRE_ESCANEOS", "30"))
 
-# Los avisos se mandan en un hilo aparte para no hacer esperar a quien
-# escanea. Las pruebas lo desactivan para poder revisarlos.
+# Los avisos se guardan en la base y los envía un hilo aparte (empresa/cola.py)
+# para no hacer esperar a quien escanea. Las pruebas lo desactivan para que se
+# envíen en ese momento y poder revisarlos.
 AVISOS_EN_SEGUNDO_PLANO = env_bool("AVISOS_EN_SEGUNDO_PLANO", True)
 
 # --------------------------------------------------------------------------

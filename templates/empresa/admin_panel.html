@@ -11,6 +11,16 @@
         <div class="card-body">
             <p>Bienvenido al área administrativa. Desde aquí puedes acceder a las opciones principales del sistema.</p>
 
+            {% if avisos_atorados or avisos_fallidos %}
+                <div class="alert alert-warning" role="alert">
+                    <p class="fw-bold mb-1">Hay avisos sin entregar</p>
+                    {% if avisos_atorados %}<p class="mb-1">Pendientes: {{ avisos_atorados }}. Se siguen reintentando solos durante 48 horas.</p>{% endif %}
+                    {% if avisos_fallidos %}<p class="mb-1">Que ya no se reintentarán, en los últimos 7 días: {{ avisos_fallidos }}. Avisa a esas familias por otro medio.</p>{% endif %}
+                    {% for causa in causas %}<p class="mb-1">Causa: {{ causa }}</p>{% endfor %}
+                    <a href="{% url 'admin:empresa_aviso_changelist' %}" class="alert-link">Ver cuáles son</a>
+                </div>
+            {% endif %}
+
             <div class="d-flex flex-wrap gap-2">
                 <a href="{% url 'registrar_mascota' %}" class="btn btn-success">Registrar mascota</a>
                 <a href="{% url 'listar_mascotas' %}" class="btn btn-primary">Ver mascotas</a>

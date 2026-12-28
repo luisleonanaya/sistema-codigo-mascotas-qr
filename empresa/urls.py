@@ -27,11 +27,6 @@ urlpatterns = [
         views.eliminar_propietario,
         name="eliminar_propietario",
     ),
-    path(
-        "mascota/<uuid:id>/registrar-evento/",
-        views.registrar_evento_qr,
-        name="registrar_evento_qr",
-    ),
     path("registrar-mascota/", views.registrar_mascota, name="registrar_mascota"),
     path("listar-mascotas/", views.listar_mascotas, name="listar_mascotas"),
     path("listar-propietarios/", views.listar_propietarios, name="listar_propietarios"),

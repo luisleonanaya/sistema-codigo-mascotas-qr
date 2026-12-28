@@ -11,6 +11,8 @@
 </header>
 
 <main class="container mt-4">
+    {% include "empresa/_buscar.html" with ayuda="Nombre, correo o teléfono" %}
+
     <div class="table-responsive">
         <table class="table table-bordered table-hover table-striped align-middle">
             <thead class="table-dark">
@@ -27,11 +29,8 @@
                     <td>{{ propietario.nombre }}</td>
                     <td>{{ propietario.email }}</td>
                     <td>{{ propietario.telefono }}</td>
-                    <td><a href="{% url 'editar_propietario' propietario.id %}" class="btn btn-sm btn-warning">
-                        Editar
-                    </a>
-                    </td>
                     <td class="text-center">
+                        <a href="{% url 'editar_propietario' propietario.id %}" class="btn btn-sm btn-warning">Editar</a>
                         <form action="{% url 'eliminar_propietario' propietario.id %}" method="post" class="d-inline" data-confirmar="¿Eliminar a {{ propietario.nombre }}? También se borran sus mascotas.">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
@@ -40,11 +39,13 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="4" class="text-center text-muted">No hay propietarios registrados.</td>
+                    <td colspan="4" class="text-center text-muted">{% if buscar %}Nada coincide con “{{ buscar }}”.{% else %}No hay propietarios registrados.{% endif %}</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+
+    {% include "empresa/_paginas.html" %}
 </main>
 {% endblock %}

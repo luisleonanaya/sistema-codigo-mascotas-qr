@@ -72,7 +72,32 @@ def texto_corto(valor, campo, minimo=2, maximo=100, obligatorio=False):
     return valor
 
 
-def texto_largo(valor, campo, minimo=0, maximo=1000, obligatorio=False):
+_FECHA = re.compile(
+    r"(?<![\d./\-])"
+    r"(?:(?:0?[1-9]|[12]\d|3[01])[/\-.](?:0?[1-9]|1[0-2])[/\-.](?:\d{4}|\d{2})"
+    r"|\d{4}-\d{2}-\d{2})"
+    r"(?![./\-]?\d)"
+)
+_NUMERO_LARGO = re.compile(r"\d(?:[ .()\-]{0,3}\d)+")
+_CORREO = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]{2,}")
+
+
+def tiene_datos_de_contacto(texto):
+    """True si en un texto libre hay algo que parece un teléfono o un correo.
+
+    Las fechas no cuentan, y tampoco un número de microchip (15 dígitos).
+    """
+    if _CORREO.search(texto):
+        return True
+    sin_fechas = _FECHA.sub(" / ", texto)
+    return any(
+        10 <= sum(c.isdigit() for c in numero) <= 13
+        for numero in _NUMERO_LARGO.findall(sin_fechas)
+    )
+
+
+def texto_largo(valor, campo, minimo=0, maximo=1000, obligatorio=False, publico=False):
+    """publico=True es para lo que se ve en el perfil: ahí no van teléfonos ni correos."""
     valor = (valor or "").strip()
     if not valor:
         if obligatorio:
@@ -82,6 +107,11 @@ def texto_largo(valor, campo, minimo=0, maximo=1000, obligatorio=False):
         raise forms.ValidationError(f"Escribe al menos {minimo} caracteres en {campo}.")
     if len(valor) > maximo:
         raise forms.ValidationError(f"{campo.capitalize()} no puede pasar de {maximo} caracteres.")
+    if publico and tiene_datos_de_contacto(valor):
+        raise forms.ValidationError(
+            "Este texto es público: quita el teléfono o el correo. "
+            "Quien la encuentre puede escribir con el botón de WhatsApp."
+        )
     return valor
 
 

@@ -2,7 +2,7 @@ import pytest
 from django.contrib.auth.models import User
 from django.urls import reverse
 
-from empresa import avisos
+from empresa import cola
 from empresa.models import Mascota, Propietario
 
 pytestmark = pytest.mark.django_db
@@ -16,9 +16,9 @@ def enviados(monkeypatch, settings):
     settings.TELEGRAM_CHAT_DIFUSION = "comunidad"
     registro = []
     monkeypatch.setattr(
-        avisos,
+        cola,
         "_enviar_telegram",
-        lambda texto, chat_id=None: registro.append((chat_id or "equipo", texto)),
+        lambda texto, chat_id: registro.append((chat_id, texto)),
     )
     return registro
 

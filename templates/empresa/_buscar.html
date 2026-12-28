@@ -1,0 +1,6 @@
+{% comment %}Buscador de una lista del equipo. Recibe buscar y ayuda.{% endcomment %}
+<form method="get" role="search" class="d-flex flex-wrap gap-2 mb-3">
+    <input type="search" name="q" value="{{ buscar }}" maxlength="100" class="form-control w-auto flex-grow-1" placeholder="{{ ayuda }}" aria-label="{{ ayuda }}">
+    <button type="submit" class="btn btn-primary">Buscar</button>
+    {% if buscar %}<a href="?" class="btn btn-outline-secondary">Ver todo</a>{% endif %}
+</form>

@@ -159,6 +159,26 @@
                         <h3 class="h6">Observaciones actuales</h3>
                         <p>{{ reporte.observaciones_cierre }}</p>
                     {% endif %}
+
+                    {% if avisos %}
+                        <hr>
+
+                        <h3 class="h6">Avisos de este reporte</h3>
+                        <ul class="list-group">
+                            {% for aviso in avisos %}
+                                <li class="list-group-item">
+                                    {{ aviso.get_destino_display }}, por {% if aviso.canal == "correo" %}correo{% else %}Telegram{% endif %}:
+                                    {% if aviso.estado == "enviado" %}
+                                        <span class="text-success">salió el {{ aviso.enviado|date:"d/m/Y H:i" }}</span>
+                                    {% elif aviso.estado == "fallido" %}
+                                        <span class="text-danger">no se pudo entregar. {{ aviso.error }}</span>
+                                    {% else %}
+                                        <span class="text-warning-emphasis">pendiente. {{ aviso.error }}</span>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
                 </div>
             </div>
         </div>

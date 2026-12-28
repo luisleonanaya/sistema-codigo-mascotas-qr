@@ -24,7 +24,7 @@ El sistema incorpora opciones de privacidad para que el propietario decida si de
 - Control de privacidad de datos del propietario.
 - Contacto alternativo por WhatsApp del equipo cuando el dueño oculta sus datos.
 - Botón de WhatsApp en el perfil público con el mensaje y la ubicación ya escritos.
-- Avisos por correo y Telegram cuando escanean la placa o reportan a la mascota.
+- Avisos por correo y Telegram cuando escanean la placa o reportan a la mascota, con reintentos si falla el proveedor.
 - Modo extraviada: aviso en rojo en el perfil y avisos urgentes.
 - Ficha médica con alergias, medicamentos, vacunas y veterinario.
 - Tienda con carrito que arma el pedido por WhatsApp (productos editables en el admin de Django).
@@ -187,7 +187,16 @@ Cuando alguien abre el perfil de una mascota desde su placa, comparte su ubicaci
 - los correos de `ALERTAS_EMAIL` reciben el mismo aviso, con el enlace al reporte en el sistema;
 - si hay bot de Telegram configurado, el grupo del equipo recibe el aviso al momento.
 
-Los avisos no se mandan por visitas de administradores con sesión iniciada, ni por las vistas previas de enlaces (WhatsApp, Facebook, buscadores). Para no saturar el correo, se manda como máximo un aviso de cada tipo por mascota cada 30 minutos. Quien encuentra a la mascota también tiene un botón de WhatsApp con el mensaje ya escrito, dirigido al dueño o, si este ocultó su número, al equipo.
+Cada aviso se guarda en la base en la misma transacción que el reporte o el escaneo (tabla `Aviso`) y lo envía `empresa/cola.py`:
+
+- si el correo o Telegram no responden, ese canal descansa de 5 segundos a 5 minutos y se vuelve a intentar, durante 48 horas;
+- si el servidor se reinicia, los pendientes salen al volver a arrancar;
+- el límite de avisos por mascota se cuenta en la base, así que es el mismo aunque haya varios procesos;
+- el panel administrativo dice si hay avisos sin entregar y por qué, y el detalle de cada reporte muestra los suyos.
+
+No hace falta un proceso aparte ni cambiar el `Procfile`: Gunicorn lee `gunicorn.conf.py` y cada proceso web atiende la cola en segundo plano.
+
+Los avisos no se mandan por visitas de administradores con sesión iniciada, ni por las vistas previas de enlaces (WhatsApp, Facebook, buscadores). Para no saturar el correo, se manda como máximo un aviso de cada tipo por mascota cada 30 minutos. Quien encuentra a la mascota también tiene un botón de WhatsApp con el mensaje ya escrito, dirigido al equipo o, si la familia pidió mostrar su contacto, a ella.
 
 Al marcar una mascota como extraviada, o cuando aparece, el equipo recibe un aviso. Si la familia lo autoriza, también se publica en el grupo de `TELEGRAM_CHAT_DIFUSION`.
 

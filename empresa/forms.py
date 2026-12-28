@@ -7,7 +7,6 @@ from . import validacion as v
 from .imagenes import procesar_foto
 from .models import (
     TIPO_MASCOTA_CHOICES,
-    EventoQR,
     Mascota,
     MensajeContacto,
     PlacaQR,
@@ -35,29 +34,6 @@ def _coordenada(valor, minimo, maximo, nombre):
     if not numero.is_finite() or not (minimo <= numero <= maximo):
         raise forms.ValidationError(f"La {nombre} debe estar entre {minimo} y {maximo}.")
     return numero
-
-
-class EventoQRForm(forms.ModelForm):
-    class Meta:
-        model = EventoQR
-        fields = ["mascota", "propietario", "latitud", "longitud", "notas"]
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        v.atributos(self.fields["latitud"], min=-90, max=90, step="any")
-        v.atributos(self.fields["longitud"], min=-180, max=180, step="any")
-        v.estilos_bootstrap(self)
-
-    def clean_latitud(self):
-        valor = _coordenada(self.cleaned_data.get("latitud"), -90, 90, "latitud")
-        return float(valor) if valor is not None else None
-
-    def clean_longitud(self):
-        valor = _coordenada(self.cleaned_data.get("longitud"), -180, 180, "longitud")
-        return float(valor) if valor is not None else None
-
-    def clean_notas(self):
-        return v.texto_largo(self.cleaned_data.get("notas"), "las notas", maximo=1000)
 
 
 class PropietarioForm(forms.ModelForm):
@@ -171,13 +147,13 @@ class DatosMascotaMixin:
         )
 
     def clean_estado_salud(self):
-        return v.texto_largo(self.cleaned_data.get("estado_salud"), "las condiciones de salud", maximo=500)
+        return v.texto_largo(self.cleaned_data.get("estado_salud"), "las condiciones de salud", maximo=500, publico=True)
 
     def clean_senas_particulares(self):
-        return v.texto_largo(self.cleaned_data.get("senas_particulares"), "las señas particulares", maximo=500)
+        return v.texto_largo(self.cleaned_data.get("senas_particulares"), "las señas particulares", maximo=500, publico=True)
 
     def clean_descripcion(self):
-        return v.texto_largo(self.cleaned_data.get("descripcion"), "la descripción", maximo=1000)
+        return v.texto_largo(self.cleaned_data.get("descripcion"), "la descripción", maximo=1000, publico=True)
 
     def clean_foto(self):
         return limpiar_foto(self)
@@ -335,13 +311,13 @@ class FichaMedicaForm(forms.ModelForm):
         v.estilos_bootstrap(self)
 
     def clean_alergias(self):
-        return v.texto_largo(self.cleaned_data.get("alergias"), "las alergias", maximo=500)
+        return v.texto_largo(self.cleaned_data.get("alergias"), "las alergias", maximo=500, publico=True)
 
     def clean_medicamentos(self):
-        return v.texto_largo(self.cleaned_data.get("medicamentos"), "los medicamentos", maximo=500)
+        return v.texto_largo(self.cleaned_data.get("medicamentos"), "los medicamentos", maximo=500, publico=True)
 
     def clean_estado_salud(self):
-        return v.texto_largo(self.cleaned_data.get("estado_salud"), "las condiciones de salud", maximo=500)
+        return v.texto_largo(self.cleaned_data.get("estado_salud"), "las condiciones de salud", maximo=500, publico=True)
 
     def clean_veterinario_nombre(self):
         return v.texto_corto(
@@ -416,7 +392,7 @@ class ExtravioForm(forms.ModelForm):
         v.estilos_bootstrap(self)
 
     def clean_mensaje_extravio(self):
-        return v.texto_largo(self.cleaned_data.get("mensaje_extravio"), "el mensaje", maximo=500)
+        return v.texto_largo(self.cleaned_data.get("mensaje_extravio"), "el mensaje", maximo=500, publico=True)
 
 
 # --------------------------------------------------------------------------

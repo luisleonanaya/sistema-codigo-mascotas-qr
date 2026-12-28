@@ -70,11 +70,33 @@ def test_perfil_publico_tiene_whatsapp_del_dueno(client, mascota):
     assert "Escribir a su familia por WhatsApp" in html
 
 
+def compartir(client, mascota, latitud=19.4326, longitud=-99.1332, agente=CELULAR):
+    """Lo mismo que hace el botón "Compartir mi ubicación" del perfil."""
+    return client.post(
+        reverse("guardar_ubicacion", args=[mascota.id]),
+        data=json.dumps({"latitud": latitud, "longitud": longitud}),
+        content_type="application/json",
+        HTTP_USER_AGENT=agente,
+    )
+
+
 @pytest.mark.django_db
 def test_whatsapp_incluye_ubicacion_si_la_compartio(client, mascota):
-    url = reverse("detalles_mascota", args=[mascota.id]) + "?lat=19.4326&lon=-99.1332"
-    html = unquote(client.get(url).content.decode())
-    assert "Estoy aquí: https://www.google.com/maps?q=19.4326000,-99.1332000" in html
+    datos = compartir(client, mascota).json()
+    assert datos["mapa"] == "https://www.google.com/maps?q=19.4326000,-99.1332000"
+    assert datos["whatsapp"].startswith("https://wa.me/525512345678?text=")
+    assert f"Estoy aquí: {datos['mapa']}" in unquote(datos["whatsapp"])
+
+
+@pytest.mark.django_db
+def test_la_ubicacion_no_viaja_en_la_direccion_de_la_pagina(client, mascota):
+    url = reverse("detalles_mascota", args=[mascota.id])
+    # El perfil ya no arma direcciones con coordenadas...
+    assert "?lat=" not in client.get(url).content.decode()
+    # ...y si alguien abre un enlace viejo, se ignoran.
+    html = client.get(url + "?lat=19.4326&lon=-99.1332", HTTP_USER_AGENT=CELULAR).content.decode()
+    assert "19.4326" not in html
+    assert not EventoQR.objects.exists()
 
 
 @pytest.mark.django_db
@@ -128,9 +150,9 @@ def test_escaneos_repetidos_no_llenan_el_correo(client, mascota):
 def test_ubicacion_compartida_genera_aviso_con_mapa_y_evento(client, mascota):
     url = reverse("detalles_mascota", args=[mascota.id])
     client.get(url, HTTP_USER_AGENT=CELULAR)
-    client.get(url + "?lat=19.4326&lon=-99.1332", HTTP_USER_AGENT=CELULAR)
-    # Recargar la página con la misma ubicación no duplica nada.
-    client.get(url + "?lat=19.4326&lon=-99.1332", HTTP_USER_AGENT=CELULAR)
+    assert compartir(client, mascota).status_code == 200
+    # Tocar otra vez el botón con la misma ubicación no duplica nada.
+    assert compartir(client, mascota).status_code == 200
 
     assert len(mail.outbox) == 2
     assert "compartieron la ubicación de Toby" in mail.outbox[1].subject
@@ -201,17 +223,25 @@ def test_reporte_avisa_y_solo_el_equipo_ve_el_enlace_interno(client, mascota, se
 
 @pytest.mark.django_db
 def test_guardar_ubicacion_rechaza_coordenadas_invalidas(client, mascota):
+    assert compartir(client, mascota, latitud="999", longitud="0").status_code == 400
     url = reverse("guardar_ubicacion", args=[mascota.id])
-    respuesta = client.post(
-        url, data=json.dumps({"latitud": "999", "longitud": "0"}), content_type="application/json"
-    )
-    assert respuesta.status_code == 400
+    for cuerpo in ("no es json", "[1, 2]"):
+        respuesta = client.post(url, data=cuerpo, content_type="application/json")
+        assert respuesta.status_code == 400
     assert not EventoQR.objects.exists()
 
 
 @pytest.mark.django_db
+def test_ubicacion_del_equipo_no_cuenta_como_escaneo(client, mascota):
+    client.force_login(User.objects.create_user("equipo", password="x"))
+    assert compartir(client, mascota).status_code == 200
+    assert not EventoQR.objects.exists()
+    assert mail.outbox == []
+
+
+@pytest.mark.django_db
 def test_fallo_de_correo_no_rompe_la_pagina(client, mascota):
-    with mock.patch("empresa.avisos.send_mail", side_effect=OSError("SMTP caído")):
+    with mock.patch("empresa.cola.send_mail", side_effect=OSError("SMTP caído")):
         respuesta = client.get(
             reverse("detalles_mascota", args=[mascota.id]), HTTP_USER_AGENT=CELULAR
         )
@@ -226,7 +256,7 @@ def test_telegram_recibe_el_aviso(client, mascota, settings):
     settings.TELEGRAM_BOT_TOKEN = "123:abc"
     settings.TELEGRAM_CHAT_ID = "-100200300"
 
-    with mock.patch("empresa.avisos.urlrequest.urlopen") as abrir:
+    with mock.patch("empresa.cola.urlrequest.urlopen") as abrir:
         client.get(reverse("detalles_mascota", args=[mascota.id]), HTTP_USER_AGENT=CELULAR)
 
     peticion = abrir.call_args.args[0]
@@ -240,7 +270,7 @@ def test_telegram_recibe_el_aviso(client, mascota, settings):
 def test_telegram_caido_no_rompe_la_pagina(client, mascota, settings, caplog):
     settings.TELEGRAM_BOT_TOKEN = "123:secreto"
     settings.TELEGRAM_CHAT_ID = "1"
-    with mock.patch("empresa.avisos.urlrequest.urlopen", side_effect=OSError("sin red")):
+    with mock.patch("empresa.cola.urlrequest.urlopen", side_effect=OSError("sin red")):
         respuesta = client.get(
             reverse("detalles_mascota", args=[mascota.id]), HTTP_USER_AGENT=CELULAR
         )
