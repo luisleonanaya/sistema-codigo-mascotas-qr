@@ -47,11 +47,12 @@
                 <h3>3. Qué pasa cuando alguien la escanea</h3>
                 <p>La persona abre la cámara de su celular, apunta al código y ve el perfil de tu mascota: su foto, sus señas y su ficha médica. Desde ahí puede:</p>
                 <ul>
-                    <li>Escribirte por WhatsApp con un toque; el mensaje ya va escrito.</li>
+                    <li>Avisar por WhatsApp con un toque; el mensaje ya va escrito.</li>
                     <li>Compartir su ubicación, solo si acepta. La placa no tiene GPS.</li>
                     <li>Enviar un reporte sin WhatsApp.</li>
                 </ul>
                 <p>Tú recibes un correo cuando abren el perfil desde la placa, cuando comparten la ubicación y cuando envían un reporte. Para no llenar tu bandeja, si alguien recarga la página varias veces solo te llega un aviso cada 30 minutos.</p>
+                <p class="mb-0">Si tu correo falla en ese momento, el aviso no se pierde: el sistema lo guarda y lo sigue intentando. Por eso cada aviso dice a qué hora fue el escaneo o el reporte.</p>
             </section>
 
             <section class="manual-seccion destacado-rojo">
@@ -59,7 +60,7 @@
                 <p>Escríbenos por WhatsApp en cuanto notes que no está. El equipo activa el <strong>modo extraviada</strong> y en ese momento:</p>
                 <ul>
                     <li>Su perfil público muestra un aviso en rojo de que la estás buscando, con tu mensaje (dónde se perdió, si es miedosa, etc.).</li>
-                    <li>El botón para escribirte por WhatsApp aparece hasta arriba, más grande.</li>
+                    <li>El botón para avisar por WhatsApp aparece hasta arriba, más grande.</li>
                     <li>Los avisos se marcan como <strong>urgentes</strong> y te llegan con más frecuencia: hasta uno cada 5 minutos.</li>
                 </ul>
                 <p class="mb-0">Cuando aparezca, avísanos para quitar el aviso.</p>
@@ -72,7 +73,8 @@
 
             <section class="manual-seccion">
                 <h3>6. Cambiar sus datos</h3>
-                <p>Si cambias de teléfono, de casa o quieres ocultar tus datos, <a href="{% url 'contacto' %}">escríbenos</a>. La placa no cambia: el código sigue llevando al mismo perfil.</p>
+                <p>Tu nombre, correo y teléfono no aparecen en el perfil, a menos que nos pidas mostrarlos. Mientras estén ocultos, quien encuentre a tu mascota escribe al equipo y nosotros te avisamos.</p>
+                <p>Si cambias de teléfono, de casa o quieres mostrar u ocultar tus datos, <a href="{% url 'contacto' %}">escríbenos</a>. La placa no cambia: el código sigue llevando al mismo perfil.</p>
             </section>
 
             <h2 id="encontre" class="manual-parte">Si encontraste una mascota</h2>
@@ -82,7 +84,7 @@
                 <ol>
                     <li>Acércate solo si es seguro, con calma y sin perseguirla.</li>
                     <li>Escanea el código de su placa con la cámara de tu celular. No necesitas descargar nada.</li>
-                    <li>Toca el botón de WhatsApp para escribir a su familia. Si quieres, comparte tu ubicación antes, para que el mensaje la incluya.</li>
+                    <li>Toca el botón de WhatsApp para avisar. Si quieres, comparte tu ubicación antes, para que el mensaje la incluya.</li>
                     <li>Si no tienes WhatsApp, envía un reporte desde el mismo perfil.</li>
                     <li>Revisa su ficha médica: si tiene alergias o toma medicamentos, ahí lo dice.</li>
                 </ol>
@@ -101,11 +103,16 @@
                 <h3>Registrar una mascota</h3>
                 <ol>
                     <li>Entra a <a href="{% url 'registrar_mascota' %}">Registrar mascota</a>.</li>
-                    <li>Captura los datos del propietario. Si su correo ya existe, el sistema reutiliza al mismo propietario.</li>
+                    <li>Captura los datos del propietario. Si su correo ya existe, el sistema reutiliza al mismo propietario. Marca <strong>Mostrar su nombre, correo y teléfono</strong> solo si la familia lo pide.</li>
                     <li>Elige el tipo de mascota; la lista de placas muestra solo las disponibles de ese tipo.</li>
                     <li>Sube la foto (JPG, PNG o WebP de hasta 10 MB). El sistema la reduce y le quita la ubicación GPS y los demás metadatos.</li>
                 </ol>
-                <p class="mb-0">Si algún dato no cumple las reglas (teléfono de 10 dígitos, nombre solo con letras, fecha que no sea futura…), el campo se marca en rojo con la explicación.</p>
+                <p class="mb-0">Si algún dato no cumple las reglas (teléfono de 10 dígitos, nombre solo con letras, fecha que no sea futura…), el campo se marca en rojo con la explicación. Las señas, la descripción, la ficha médica y el mensaje de extravío son públicos: el sistema no deja escribir ahí teléfonos ni correos.</p>
+            </section>
+
+            <section class="manual-seccion">
+                <h3>Buscar en las listas</h3>
+                <p>Mascotas, propietarios, placas y reportes se muestran de 50 en 50. Usa el buscador de arriba: en Mascotas acepta el nombre, la raza, el propietario o el código de la placa.</p>
             </section>
 
             <section class="manual-seccion">
@@ -126,6 +133,7 @@
             <section class="manual-seccion">
                 <h3>Atender reportes</h3>
                 <p>En <a href="{% url 'listar_reportes_mascota' %}">Reportes</a> llegan los mensajes de "Encontré esta mascota". Cambia el estado a <em>En seguimiento</em> mientras contactan a la familia. Para marcarlo como <em>Resuelto</em>, el sistema pide elegir el resultado y explicar qué pasó.</p>
+                <p class="mb-0">Al final del detalle se ve si salió cada aviso de ese reporte. Si el correo o Telegram fallan, el sistema reintenta solo durante 48 horas, y el <a href="{% url 'admin_panel' %}">panel</a> muestra cuántos avisos faltan y por qué.</p>
             </section>
 
             <section class="manual-seccion">
@@ -149,6 +157,7 @@
                             <tr><td><code>EMAIL_HOST_USER</code>, <code>EMAIL_HOST_PASSWORD</code></td><td>Cuenta de Gmail y contraseña de aplicación que mandan los avisos.</td></tr>
                             <tr><td><code>ALERTAS_EMAIL</code></td><td>Correos del equipo que reciben cada aviso, separados por comas.</td></tr>
                             <tr><td><code>TELEGRAM_BOT_TOKEN</code>, <code>TELEGRAM_CHAT_ID</code></td><td>Bot y grupo de Telegram para avisos al momento.</td></tr>
+                            <tr><td><code>TELEGRAM_CHAT_DIFUSION</code></td><td>Grupo de la comunidad donde se publican las mascotas extraviadas, si su familia lo autoriza (opcional).</td></tr>
                         </tbody>
                     </table>
                 </div>

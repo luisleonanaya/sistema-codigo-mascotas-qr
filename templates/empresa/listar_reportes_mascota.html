@@ -8,6 +8,8 @@
         <h1>Reportes de mascotas encontradas</h1>
     </div>
 
+    {% include "empresa/_buscar.html" with ayuda="Mascota, reportante, mensaje o estado" %}
+
     <div class="table-responsive">
         <table class="table table-bordered table-hover align-middle">
             <thead class="table-dark">
@@ -90,12 +92,14 @@
                 {% empty %}
                     <tr>
                         <td colspan="11" class="text-center text-muted">
-                            No hay reportes registrados.
+                            {% if buscar %}Nada coincide con “{{ buscar }}”.{% else %}No hay reportes registrados.{% endif %}
                         </td>
                     </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+
+    {% include "empresa/_paginas.html" %}
 </main>
 {% endblock %}

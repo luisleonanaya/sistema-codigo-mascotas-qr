@@ -1,6 +1,7 @@
 from django.contrib import admin
 
 from .models import (
+    Aviso,
     EventoQR,
     Mascota,
     MensajeContacto,
@@ -77,6 +78,22 @@ class ReporteMascotaEncontradaAdmin(admin.ModelAdmin):
 
      search_fields = ("mascota__nombre","nombre_reportante","telefono_reportante",
            "mensaje","referencia_ubicacion","observaciones_cierre",)
+
+
+@admin.register(Aviso)
+class AvisoAdmin(admin.ModelAdmin):
+    """Registro de avisos, solo para consulta: los envía y reintenta el sistema."""
+
+    list_display = ("creado", "asunto", "canal", "destino", "estado", "intentos", "enviado", "error")
+    list_filter = ("estado", "canal", "destino", "creado")
+    search_fields = ("asunto", "mascota__nombre")
+    list_select_related = ("mascota",)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Producto)

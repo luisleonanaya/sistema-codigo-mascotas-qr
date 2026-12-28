@@ -5,22 +5,22 @@
 - Correo al dueño (si aceptó recibirlos) y a los correos del equipo.
 - Mensaje de Telegram al grupo del equipo, si hay bot configurado.
 
-Ningún fallo al avisar debe romper la página de quien escanea: los
-errores se registran en el log y se sigue adelante.
+Aquí se decide qué dice cada aviso y a quién va. El envío y los reintentos
+están en cola.py.
 """
 
-import json
-import logging
-import threading
+from datetime import timedelta
 from decimal import Decimal, InvalidOperation
-from urllib import parse, request as urlrequest
+from urllib import parse
 
 from django.conf import settings
-from django.core.cache import cache
-from django.core.mail import send_mail
+from django.db import transaction
+from django.db.models import Q
 from django.urls import reverse
+from django.utils import timezone
 
-logger = logging.getLogger(__name__)
+from .cola import encolar
+from .models import Aviso, Mascota
 
 
 # --------------------------------------------------------------------------
@@ -109,7 +109,7 @@ def contacto_whatsapp(mascota, latitud=None, longitud=None):
 
 
 # --------------------------------------------------------------------------
-# Envío de avisos
+# A quién se avisa
 # --------------------------------------------------------------------------
 def _url_absoluta(request, ruta):
     if settings.SITE_URL:
@@ -117,68 +117,54 @@ def _url_absoluta(request, ruta):
     return request.build_absolute_uri(ruta)
 
 
-def _enviar_correo(asunto, cuerpo, destinatarios):
-    destinatarios = [d for d in destinatarios if d]
-    if not destinatarios:
-        return
-    try:
-        # Un correo por destinatario: el dueño no ve los correos del equipo.
-        for destinatario in dict.fromkeys(destinatarios):
-            send_mail(asunto, cuerpo, settings.DEFAULT_FROM_EMAIL, [destinatario])
-    except Exception:
-        logger.exception("No se pudo enviar el correo de aviso.")
+def _momento(fecha):
+    # Un aviso puede salir tarde si falló el proveedor: siempre dice la hora.
+    return timezone.localtime(fecha).strftime("%d/%m/%Y a las %H:%M")
 
 
-def _enviar_telegram(texto):
-    if not (settings.TELEGRAM_BOT_TOKEN and settings.TELEGRAM_CHAT_ID):
-        return
-    url = f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/sendMessage"
-    datos = json.dumps(
-        {
-            "chat_id": settings.TELEGRAM_CHAT_ID,
-            "text": texto,
-            "disable_web_page_preview": True,
-        }
-    ).encode()
-    peticion = urlrequest.Request(
-        url, data=datos, headers={"Content-Type": "application/json"}, method="POST"
-    )
-    try:
-        with urlrequest.urlopen(peticion, timeout=8) as respuesta:
-            respuesta.read()
-    except Exception:
-        # No se registra la URL: contiene el token del bot.
-        logger.error("No se pudo enviar el aviso por Telegram.")
-
-
-def _despachar(asunto, cuerpo, correos):
-    def trabajo():
-        _enviar_correo(asunto, cuerpo, correos)
-        _enviar_telegram(f"{asunto}\n\n{cuerpo}")
-
-    if settings.AVISOS_EN_SEGUNDO_PLANO:
-        threading.Thread(target=trabajo, daemon=True).start()
-    else:
-        trabajo()
-
-
-def _correos_para(mascota):
-    correos = list(settings.ALERTAS_EMAIL)
+def _a_la_familia(mascota, asunto, cuerpo, reporte=None):
     propietario = mascota.propietario
-    if propietario and propietario.recibir_avisos and propietario.email:
-        correos.insert(0, propietario.email)
-    return correos
+    if not (propietario and propietario.recibir_avisos and propietario.email):
+        return []
+    return [
+        Aviso(
+            canal="correo",
+            destino="familia",
+            direccion=propietario.email,
+            asunto=asunto,
+            cuerpo=cuerpo,
+            mascota=mascota,
+            reporte=reporte,
+        )
+    ]
 
 
-def _primera_vez(clave, minutos=None):
-    """True si no hubo un aviso con esta clave en el intervalo configurado."""
-    if minutos is None:
-        minutos = settings.AVISOS_MINUTOS_ENTRE_ESCANEOS
-    if minutos <= 0:
-        return True
-    return cache.add(clave, True, timeout=minutos * 60)
+def _al_equipo(asunto, cuerpo, mascota=None, reporte=None, excepto=""):
+    comunes = {
+        "destino": "equipo",
+        "asunto": asunto,
+        "cuerpo": cuerpo,
+        "mascota": mascota,
+        "reporte": reporte,
+    }
+    # Un correo por destinatario: nadie ve la dirección de los demás.
+    avisos = [
+        Aviso(canal="correo", direccion=direccion, **comunes)
+        for direccion in dict.fromkeys(settings.ALERTAS_EMAIL)
+        if direccion != excepto
+    ]
+    if settings.TELEGRAM_BOT_TOKEN and settings.TELEGRAM_CHAT_ID:
+        avisos.append(Aviso(canal="telegram", **comunes))
+    return avisos
 
 
+def difusion_disponible():
+    return bool(settings.TELEGRAM_BOT_TOKEN and settings.TELEGRAM_CHAT_DIFUSION)
+
+
+# --------------------------------------------------------------------------
+# Escaneos
+# --------------------------------------------------------------------------
 # Vistas previas de enlaces y buscadores: abren el perfil, pero no son
 # alguien escaneando la placa.
 _AGENTES_AUTOMATICOS = (
@@ -192,24 +178,45 @@ def es_visita_automatica(request):
     return not agente or any(marca in agente for marca in _AGENTES_AUTOMATICOS)
 
 
+def _toca_avisar(mascota, tipo, minutos):
+    """True si ya pasó el intervalo desde el último aviso de este tipo.
+
+    La cuenta se lleva con un solo UPDATE condicionado: si llegan dos visitas
+    a la vez, aunque las atiendan procesos distintos, solo una cambia el renglón.
+    """
+    if minutos <= 0:
+        return True
+    campo = f"ultimo_aviso_{tipo}"
+    ahora = timezone.now()
+    limite = ahora - timedelta(minutes=minutos)
+    ultimo = getattr(mascota, campo)
+    if ultimo and ultimo > limite:
+        return False
+    cambiadas = (
+        Mascota.objects.filter(pk=mascota.pk)
+        .filter(Q(**{f"{campo}__isnull": True}) | Q(**{f"{campo}__lte": limite}))
+        .update(**{campo: ahora})
+    )
+    return cambiadas == 1
+
+
 def avisar_escaneo(request, mascota, latitud=None, longitud=None):
     """Avisa que alguien abrió el perfil, o compartió su ubicación."""
     if request.user.is_authenticated or es_visita_automatica(request):
         return False
 
     con_ubicacion = latitud is not None and longitud is not None
-    tipo = "ubicacion" if con_ubicacion else "visita"
     # Si está extraviada, cada escaneo importa: el intervalo baja a 5 minutos.
-    minutos = 5 if mascota.extraviada else None
-    if not _primera_vez(f"aviso:{tipo}:{mascota.id}", minutos):
-        return False
+    minutos = 5 if mascota.extraviada else settings.AVISOS_MINUTOS_ENTRE_ESCANEOS
 
     nombre = mascota.nombre or "tu mascota"
     perfil = _url_absoluta(request, reverse("detalles_mascota", args=[mascota.id]))
+    momento = _momento(timezone.now())
     if con_ubicacion:
         asunto = f"Mascota Contigo: compartieron la ubicación de {nombre}"
         cuerpo = (
             f"Alguien escaneó la placa de {nombre} y aceptó compartir dónde está.\n\n"
+            f"Cuándo: {momento}\n"
             f"Ubicación: {enlace_mapa(latitud, longitud)}\n"
             f"Perfil: {perfil}\n"
         )
@@ -219,19 +226,38 @@ def avisar_escaneo(request, mascota, latitud=None, longitud=None):
             f"Alguien abrió el perfil de {nombre} desde su placa.\n"
             "Si tu mascota no está contigo, revisa tu WhatsApp: quien la encontró "
             "puede escribirte desde el perfil.\n\n"
+            f"Cuándo: {momento}\n"
             f"Perfil: {perfil}\n"
         )
     if mascota.extraviada:
         asunto = f"URGENTE: {asunto} (reportada como extraviada)"
-    _despachar(asunto, cuerpo, _correos_para(mascota))
+
+    with transaction.atomic():
+        if not _toca_avisar(mascota, "ubicacion" if con_ubicacion else "visita", minutos):
+            return False
+        familia = _a_la_familia(mascota, asunto, cuerpo)
+        # Mismo texto para todos: si alguien es familia y equipo, le llega uno.
+        repetida = familia[0].direccion if familia else ""
+        encolar(familia + _al_equipo(asunto, cuerpo, mascota, excepto=repetida))
     return True
 
 
+# --------------------------------------------------------------------------
+# Reportes, extravíos y mensajes de contacto
+# --------------------------------------------------------------------------
 def avisar_reporte(request, reporte):
-    """Avisa de un reporte de "Encontré esta mascota"."""
+    """Avisa de un reporte de "Encontré esta mascota".
+
+    Se llama en la misma transacción que guarda el reporte: quedan los dos o
+    no queda ninguno.
+    """
     mascota = reporte.mascota
     nombre = mascota.nombre or "una mascota"
-    lineas = [f"Llegó un reporte de que encontraron a {nombre}.", ""]
+    lineas = [
+        f"Llegó un reporte de que encontraron a {nombre}.",
+        "",
+        f"Cuándo: {_momento(reporte.fecha_reporte)}",
+    ]
     if reporte.nombre_reportante:
         lineas.append(f"Quién reporta: {reporte.nombre_reportante}")
     if reporte.telefono_reportante:
@@ -248,29 +274,16 @@ def avisar_reporte(request, reporte):
 
     # El dueño recibe el aviso; el enlace al reporte es para el equipo.
     detalle = _url_absoluta(request, reverse("detalle_reporte_mascota", args=[reporte.id]))
-    cuerpo_dueno = "\n".join(lineas) + "\n"
-    cuerpo_equipo = cuerpo_dueno + f"\nReporte en el sistema: {detalle}\n"
+    cuerpo_familia = "\n".join(lineas) + "\n"
+    cuerpo_equipo = cuerpo_familia + f"\nReporte en el sistema: {detalle}\n"
     asunto = f"Mascota Contigo: reportaron a {nombre} como encontrada"
     if mascota.extraviada:
         asunto = f"URGENTE: {asunto}"
 
-    propietario = mascota.propietario
-    dueno = (
-        propietario.email
-        if propietario and propietario.recibir_avisos and propietario.email
-        else ""
+    encolar(
+        _a_la_familia(mascota, asunto, cuerpo_familia, reporte)
+        + _al_equipo(asunto, cuerpo_equipo, mascota, reporte)
     )
-
-    def trabajo():
-        _enviar_correo(asunto, cuerpo_dueno, [dueno])
-        _enviar_correo(asunto, cuerpo_equipo, settings.ALERTAS_EMAIL)
-        _enviar_telegram(f"{asunto}\n\n{cuerpo_equipo}")
-
-    if settings.AVISOS_EN_SEGUNDO_PLANO:
-        threading.Thread(target=trabajo, daemon=True).start()
-    else:
-        trabajo()
-    return True
 
 
 def avisar_contacto(mensaje):
@@ -283,4 +296,41 @@ def avisar_contacto(mensaje):
     if mensaje.telefono:
         lineas.append(f"Teléfono: {mensaje.telefono}")
     lineas += ["", mensaje.mensaje]
-    _despachar(asunto, "\n".join(lineas) + "\n", settings.ALERTAS_EMAIL)
+    encolar(_al_equipo(asunto, "\n".join(lineas) + "\n"))
+
+
+def avisar_extravio(request, mascota, perdida, difundir=False):
+    """Avisa que una mascota se perdió (perdida=True) o que ya apareció.
+
+    El equipo siempre recibe el aviso. El grupo de difusión solo si la
+    familia lo autorizó, y nunca con datos del dueño.
+    """
+    nombre = mascota.nombre or "una mascota"
+    perfil = _url_absoluta(request, reverse("detalles_mascota", args=[mascota.id]))
+    if perdida:
+        asunto = f"Se busca a {nombre}"
+        datos = [mascota.tipo, mascota.raza, mascota.color]
+        lineas = [", ".join(d for d in datos if d)]
+        if mascota.senas_particulares:
+            lineas.append(f"Señas: {mascota.senas_particulares}")
+        if mascota.mensaje_extravio:
+            lineas.append(mascota.mensaje_extravio)
+        lineas += ["", f"Si la ves, avisa desde su perfil: {perfil}"]
+    else:
+        asunto = f"{nombre} ya está con su familia"
+        lineas = ["Gracias a quienes ayudaron a buscar."]
+    cuerpo = "\n".join(lineas).strip() + "\n"
+    asunto = f"Mascota Contigo: {asunto}"
+
+    avisos = _al_equipo(asunto, cuerpo, mascota)
+    if difundir and difusion_disponible():
+        avisos.append(
+            Aviso(
+                canal="telegram",
+                destino="comunidad",
+                asunto=asunto,
+                cuerpo=cuerpo,
+                mascota=mascota,
+            )
+        )
+    encolar(avisos)

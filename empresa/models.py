@@ -25,9 +25,10 @@ class Propietario(models.Model):
     telefono = models.CharField(max_length=20)
     direccion = models.TextField(blank=True, null=True)
 
+    # Oculto mientras la familia no pida lo contrario.
     mostrar_contacto_publico = models.BooleanField(
-        default=True,
-        verbose_name="Mostrar datos de contacto al público"
+        default=False,
+        verbose_name="Mostrar su nombre, correo y teléfono en el perfil público"
     )
 
     recibir_avisos = models.BooleanField(
@@ -111,7 +112,7 @@ class Mascota(models.Model):
         "Mensaje para quien la encuentre",
         blank=True,
         default="",
-        help_text="Dónde y cuándo se perdió, si necesita un cuidado especial, etc.",
+        help_text="Dónde y cuándo se perdió, si necesita un cuidado especial, etc. Lo ve cualquiera: no pongas teléfonos ni correos.",
     )
 
     # Ficha médica. Se muestra en el perfil público porque quien encuentra
@@ -124,6 +125,11 @@ class Mascota(models.Model):
     medicamentos = models.TextField("Medicamentos que toma", blank=True, default="")
     veterinario_nombre = models.CharField("Veterinario o clínica", max_length=150, blank=True, default="")
     veterinario_telefono = models.CharField("Teléfono del veterinario", max_length=20, blank=True, default="")
+
+    # Último aviso de cada tipo por un escaneo. Vive en la base para que la
+    # cuenta sea una sola, aunque el servidor tenga varios procesos.
+    ultimo_aviso_visita = models.DateTimeField(blank=True, null=True, editable=False)
+    ultimo_aviso_ubicacion = models.DateTimeField(blank=True, null=True, editable=False)
 
     @property
     def tiene_ficha_medica(self):
@@ -335,3 +341,63 @@ class MensajeContacto(models.Model):
 
     def __str__(self):
         return f"{self.nombre} ({self.fecha:%d/%m/%Y})"
+
+
+class Aviso(models.Model):
+    """Cola de avisos: un renglón por destinatario.
+
+    Se guarda junto con lo que le da origen (un reporte, un escaneo), así que
+    no se pierde si falla el correo o Telegram, o si el servidor se reinicia.
+    Lo envía y lo reintenta empresa/cola.py.
+    """
+
+    CANAL_CHOICES = [("correo", "Correo"), ("telegram", "Telegram")]
+    DESTINO_CHOICES = [
+        ("familia", "Familia"),
+        ("equipo", "Equipo"),
+        ("comunidad", "Grupo de la comunidad"),
+    ]
+    ESTADO_CHOICES = [
+        ("pendiente", "Pendiente"),
+        ("enviado", "Enviado"),
+        ("fallido", "Sin entregar"),
+    ]
+
+    canal = models.CharField(max_length=10, choices=CANAL_CHOICES)
+    destino = models.CharField(max_length=10, choices=DESTINO_CHOICES)
+    # Solo para correo. En Telegram el grupo se toma de la configuración.
+    direccion = models.EmailField("correo", blank=True, default="")
+    asunto = models.CharField(max_length=300)
+    # Se borra al enviarlo: queda el registro de que salió, no los datos.
+    cuerpo = models.TextField(blank=True, default="")
+
+    mascota = models.ForeignKey(
+        Mascota, on_delete=models.CASCADE, related_name="avisos", null=True, blank=True
+    )
+    reporte = models.ForeignKey(
+        ReporteMascotaEncontrada,
+        on_delete=models.CASCADE,
+        related_name="avisos",
+        null=True,
+        blank=True,
+    )
+
+    estado = models.CharField(max_length=10, choices=ESTADO_CHOICES, default="pendiente")
+    intentos = models.PositiveSmallIntegerField(default=0)
+    creado = models.DateTimeField(default=now)
+    proximo_intento = models.DateTimeField(default=now)
+    enviado = models.DateTimeField(blank=True, null=True)
+    error = models.CharField(max_length=200, blank=True, default="")
+
+    class Meta:
+        ordering = ["id"]
+        indexes = [
+            models.Index(
+                fields=["canal", "proximo_intento"],
+                condition=models.Q(estado="pendiente"),
+                name="avisos_por_enviar",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.get_canal_display()} a {self.get_destino_display()}: {self.asunto}"

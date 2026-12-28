@@ -209,7 +209,8 @@ LOGIN_REDIRECT_URL = "/admin-panel/"
 LOGOUT_REDIRECT_URL = "/"
 
 # --------------------------------------------------------------------------
-# Correo (opcional). Sin EMAIL_HOST_USER se usa la consola.
+# Correo. Sin EMAIL_HOST_USER, en desarrollo se escribe en la consola; en
+# producción los avisos esperan en la cola y el panel dice qué falta.
 # --------------------------------------------------------------------------
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
@@ -237,13 +238,16 @@ ALERTAS_EMAIL = env_list("ALERTAS_EMAIL")
 # Bot de Telegram para avisar al equipo (opcional).
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
+# Grupo o canal abierto a vecinos: solo recibe datos que ya son públicos.
+TELEGRAM_CHAT_DIFUSION = os.getenv("TELEGRAM_CHAT_DIFUSION", "")
 
 # Minutos mínimos entre dos avisos del mismo tipo para la misma mascota,
 # para no llenar el correo si alguien recarga la página.
 AVISOS_MINUTOS_ENTRE_ESCANEOS = int(os.getenv("AVISOS_MINUTOS_ENTRE_ESCANEOS", "30"))
 
-# Los avisos se mandan en un hilo aparte para no hacer esperar a quien
-# escanea. Las pruebas lo desactivan para poder revisarlos.
+# Los avisos se guardan en la base y los envía un hilo aparte (empresa/cola.py)
+# para no hacer esperar a quien escanea. Las pruebas lo desactivan para que se
+# envíen en ese momento y poder revisarlos.
 AVISOS_EN_SEGUNDO_PLANO = env_bool("AVISOS_EN_SEGUNDO_PLANO", True)
 
 # --------------------------------------------------------------------------

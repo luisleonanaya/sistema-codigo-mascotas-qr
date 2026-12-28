@@ -1,0 +1,8 @@
+{% comment %}Páginas de una lista del equipo. Recibe pagina y buscar.{% endcomment %}
+{% if pagina.paginator.num_pages > 1 %}
+<nav aria-label="Páginas de la lista" class="d-flex justify-content-between align-items-center gap-2 mt-3 mb-4">
+    {% if pagina.has_previous %}<a class="btn btn-outline-primary" rel="prev" href="?pagina={{ pagina.previous_page_number }}{% if buscar %}&amp;q={{ buscar|urlencode }}{% endif %}">Anterior</a>{% else %}<span></span>{% endif %}
+    <span class="text-muted">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}<span class="d-none d-sm-inline"> ({{ pagina.paginator.count }} en total)</span></span>
+    {% if pagina.has_next %}<a class="btn btn-outline-primary" rel="next" href="?pagina={{ pagina.next_page_number }}{% if buscar %}&amp;q={{ buscar|urlencode }}{% endif %}">Siguiente</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}

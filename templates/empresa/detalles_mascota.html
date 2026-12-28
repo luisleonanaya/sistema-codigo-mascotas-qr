@@ -19,46 +19,70 @@
 
 <script>
     function obtenerUbicacion() {
+        const boton = document.getElementById("btn-actualizar");
         const spinner = document.getElementById("loading-spinner");
         const ubicacionError = document.getElementById("ubicacion-error");
 
-        spinner.style.display = "inline-block";
-        ubicacionError.innerText = "";
-
-        if ("geolocation" in navigator) {
-            navigator.geolocation.getCurrentPosition(
-                function (position) {
-                    const latitud = position.coords.latitude;
-                    const longitud = position.coords.longitude;
-                    const currentUrl = window.location.href.split("?")[0];
-
-                    window.location.href = `${currentUrl}?lat=${latitud}&lon=${longitud}`;
-                },
-                function (error) {
-                    spinner.style.display = "none";
-
-                    let mensajeError = "Ocurrió un error desconocido.";
-
-                    if (error.code === error.PERMISSION_DENIED) {
-                        mensajeError = "Permiso denegado para obtener la ubicación.";
-                    } else if (error.code === error.POSITION_UNAVAILABLE) {
-                        mensajeError = "No se pudo determinar la ubicación.";
-                    } else if (error.code === error.TIMEOUT) {
-                        mensajeError = "El tiempo de espera para obtener la ubicación expiró.";
-                    }
-
-                    ubicacionError.innerText = mensajeError;
-                },
-                {
-                    enableHighAccuracy: true,
-                    timeout: 10000,
-                    maximumAge: 0
-                }
-            );
-        } else {
+        function fallo(texto) {
             spinner.style.display = "none";
-            ubicacionError.innerText = "La geolocalización no es soportada por este navegador.";
+            boton.disabled = false;
+            ubicacionError.textContent = texto;
         }
+
+        if (!("geolocation" in navigator)) {
+            fallo("Este navegador no puede compartir la ubicación.");
+            return;
+        }
+
+        spinner.style.display = "inline-block";
+        boton.disabled = true;
+        ubicacionError.textContent = "";
+
+        navigator.geolocation.getCurrentPosition(
+            function (position) {
+                // Va en el cuerpo de la petición: así las coordenadas no quedan
+                // en la dirección de la página ni en el historial.
+                fetch("{% url 'guardar_ubicacion' mascota.id %}", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({
+                        latitud: position.coords.latitude,
+                        longitud: position.coords.longitude
+                    })
+                })
+                    .then(function (respuesta) {
+                        if (!respuesta.ok) throw new Error(respuesta.status);
+                        return respuesta.json();
+                    })
+                    .then(function (datos) {
+                        document.querySelectorAll(".js-whatsapp").forEach(function (enlace) {
+                            enlace.href = datos.whatsapp;
+                        });
+                        const nota = document.getElementById("nota-ubicacion");
+                        if (nota) nota.textContent = "El mensaje ya incluye tu ubicación.";
+                        document.getElementById("ubicacion-mapa").href = datos.mapa;
+                        document.getElementById("ubicacion-pedir").hidden = true;
+                        document.getElementById("ubicacion-lista").hidden = false;
+                    })
+                    .catch(function () {
+                        fallo("No se pudo guardar tu ubicación. Inténtalo de nuevo o escribe por WhatsApp.");
+                    });
+            },
+            function (error) {
+                if (error.code === error.PERMISSION_DENIED) {
+                    fallo("No diste permiso para usar tu ubicación. Puedes escribir dónde estás en el mensaje.");
+                } else if (error.code === error.TIMEOUT) {
+                    fallo("La ubicación tardó demasiado. Inténtalo de nuevo.");
+                } else {
+                    fallo("No se pudo determinar tu ubicación.");
+                }
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            }
+        );
     }
 </script>
 {% endblock %}
@@ -92,7 +116,7 @@
                     {% if mascota.mensaje_extravio %}<p class="mb-3">{{ mascota.mensaje_extravio|linebreaksbr }}</p>{% endif %}
                     <p class="mb-3">Si la ves, avisa por WhatsApp: con eso basta para ayudarla a volver.</p>
                     {% if whatsapp.url %}
-                        <a href="{{ whatsapp.url }}" class="btn btn-whatsapp btn-lg w-100" target="_blank" rel="noopener">
+                        <a href="{{ whatsapp.url }}" class="btn btn-whatsapp btn-lg w-100 js-whatsapp" target="_blank" rel="noopener">
                             {% if whatsapp.destino == "dueno" %}Avisar a su familia por WhatsApp{% else %}Avisar al equipo por WhatsApp{% endif %}
                         </a>
                     {% endif %}
@@ -184,15 +208,11 @@
 
             <div class="contacto-hallazgo mb-4">
                 {% if whatsapp.url %}
-                    <a href="{{ whatsapp.url }}" class="btn btn-whatsapp btn-lg w-100 mb-2" target="_blank" rel="noopener">
+                    <a href="{{ whatsapp.url }}" class="btn btn-whatsapp btn-lg w-100 mb-2 js-whatsapp" target="_blank" rel="noopener">
                         {% if whatsapp.destino == "dueno" %}Escribir a su familia por WhatsApp{% else %}Escribir al equipo de Mascota Contigo por WhatsApp{% endif %}
                     </a>
-                    <p class="small text-muted mb-3">
-                        {% if latitud and longitud %}
-                            El mensaje ya incluye tu ubicación.
-                        {% else %}
-                            Si compartes tu ubicación abajo, se agrega al mensaje.
-                        {% endif %}
+                    <p class="small text-muted mb-3" id="nota-ubicacion">
+                        Si compartes tu ubicación abajo, se agrega al mensaje.
                     </p>
                 {% endif %}
 
@@ -239,37 +259,29 @@
 
             <h2 class="h5 mb-3">Tu ubicación</h2>
 
-            {% if latitud and longitud %}
-                <div class="alert alert-success">
-                    <p class="mb-1">
-                        <strong>Latitud:</strong> {{ latitud }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>Longitud:</strong> {{ longitud }}
-                    </p>
-
-                    <a
-                        href="https://www.google.com/maps?q={{ latitud }},{{ longitud }}"
-                        target="_blank"
-                        class="btn btn-sm btn-primary mt-2"
-                    >
-                        Ver ubicación en Google Maps
-                    </a>
-                </div>
-            {% else %}
+            <div id="ubicacion-pedir">
                 <p class="text-muted">
                     Compartir tu ubicación es opcional. Solo se usa para avisar a su familia
                     dónde está {{ mascota.nombre|default:"la mascota" }}.
+                    <a href="{% url 'privacidad' %}">Aviso de privacidad</a>.
                 </p>
 
-                <button id="btn-actualizar" class="btn btn-primary" onclick="obtenerUbicacion()">
+                <button type="button" id="btn-actualizar" class="btn btn-primary" onclick="obtenerUbicacion()">
                     Compartir mi ubicación
                     <span id="loading-spinner" class="spinner-border spinner-border-sm" role="status"></span>
                 </button>
 
-                <p id="ubicacion-error" class="text-danger mt-2"></p>
-            {% endif %}
+                <p id="ubicacion-error" class="text-danger mt-2" role="alert"></p>
+            </div>
+
+            <div aria-live="polite">
+                <div id="ubicacion-lista" class="alert alert-success" hidden>
+                    <p class="mb-2">Gracias. Ya avisamos dónde está {{ mascota.nombre|default:"la mascota" }}.</p>
+                    <a id="ubicacion-mapa" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-primary">
+                        Ver ubicación en Google Maps
+                    </a>
+                </div>
+            </div>
         </div>
 
         <div class="card-footer text-center">
